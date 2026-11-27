@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dte"
+version = "0.1.0"
+description = "Check, preview and launch Digital Twin Environment runs without opening Blender"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Arianna Issitt"}, {name = "Ryan T. White"}]
+requires-python = ">=3.10"
+dependencies = ["numpy", "skyfield", "matplotlib", "jsonschema"]
+
+[project.urls]
+Repository = "https://github.com/aissitt/DTE"
+
+[project.scripts]
+dte = "dte.cli:main"
+
+[tool.setuptools]
+packages = ["dte"]
+
+[tool.setuptools.package-data]
+dte = ["form_template.html"]

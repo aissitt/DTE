@@ -1,0 +1,119 @@
+// Earth surface radiance (emission in I/F-consistent units, see earth_atmosphere.h).
+// Land: Lambertian with albedo land_gain * texture^land_gamma from the cloud-free colour
+// texture (scene linear); land_gamma < 1 undoes the display contrast stretch of the
+// texture (deserts too bright, vegetation too dark relative to reflectance).
+// Ocean: Lambertian water-leaving body colour plus Cox-Munk sun glint; ice-white
+// pixels inside the ocean mask are treated as land. Direct sunlight is attenuated
+// along its slant path, cut where the Earth blocks the Sun, and reduced to the share
+// a cloud on the path to the Sun lets through (cloud_shadow_map); a diffuse skylight
+// term adds light scattered down by the atmosphere. The air between the ground and
+// the cloud layer along the view ray is marched here (the Atmo shell covers the air
+// above the clouds), so the result is that air's in-scatter plus its transmittance
+// times the surface radiance.
+#include "earth_atmosphere.h"
+#include "height_bump.h"
+
+shader earth_surface(
+    color color_map = color(0.1),
+    color ocean_mask = color(0.0),
+    color cloud_shadow_map = color(0.0),
+    normal Normal = N,
+    vector sun_dir = vector(0, 0, 1),
+    ATMO_PARAMS,
+    CLOUD_PARAMS,
+    float land_gain = 0.74,
+    float land_gamma = 0.77,
+    color water_albedo = color(0.002, 0.009, 0.025),
+    float wind_speed = 7.0,
+    float ice_lo = 0.35,
+    float ice_hi = 0.60,
+    float sky_gain = 1.0,
+    int steps = 8,
+    BUMP_PARAMS,
+    int debug_mode = 0,
+    output closure color BSDF = emission()
+)
+{
+    vector V = normalize(I);
+    vector L = normalize(sun_dir);
+    float kpu = km_per_unit;
+    color bm_ext = aerosol_extinction(aod_550, h_m, angstrom);
+    color bm_sca = aerosol_ssa * bm_ext;
+    point p = transform("object", P);
+    vector n_obj = normalize(vector(p[0] / (r_eq * r_eq), p[1] / (r_eq * r_eq), p[2] / (r_pol * r_pol)));
+    normal Ng_w = normalize(transform("object", "common", n_obj));
+    normal Ns = normalize(Normal);
+    if (bump_height != 0.0)       // the topography bump (height_bump.h)
+        Ns = normalize(transform("object", "common",
+                                 height_bump(p, n_obj, bump_e, bump_w, bump_n, bump_s, bump_height, bump_du, bump_dv, bump_v, bump_k)));
+    if (dot(Ns, Ng_w) < 0.0)
+        Ns = -Ns;
+
+    float mu_s = dot(Ng_w, L);
+    float mu_v = max(dot(Ng_w, V), 1e-4);
+    vector Ls = normalize(transform("common", "object", L));
+    vector Vo = normalize(transform("common", "object", V));
+
+    int blocked;
+    color tau_s = sun_depth(p, Ls, r_eq, r_pol, kpu, beta_r, h_r, bm_ext, h_m, beta_o3, blocked);
+    color T_sun = (mu_s > 0.0 && !blocked) ? exp(-tau_s) : color(0.0);
+
+    float shadow_cover = clamp((cloud_shadow_map[0] + cloud_shadow_map[1] + cloud_shadow_map[2]) / 3.0, 0.0, 1.0);
+    float cloud_t = 1.0 - cloud_reflectance(cloud_r0(shadow_cover, cover_floor, cover_gamma, cloud_gain, r_max), mu_s);
+    float cos_i = max(dot(Ns, L), 0.0) * (mu_s > 0.0 ? 1.0 : 0.0);
+    color E_dir = sun_irradiance * T_sun * cos_i * cloud_t;
+    color tau_vert = beta_r * h_r + bm_ext * h_m;
+    float mu_sky = max(mu_s + 0.1, 0.0) / 1.1;
+    color E_sky = sky_gain * sun_irradiance * mu_sky * 0.5 * (color(1.0) - exp(-tau_vert / max(mu_sky, 0.05))) * T_sun;
+
+    float ocean = clamp(ocean_mask[0], 0.0, 1.0);
+    float cmin = min(color_map[0], min(color_map[1], color_map[2]));
+    float ice = ocean * smoothstep(ice_lo, ice_hi, cmin);
+    float water = ocean * (1.0 - ice);
+    color land_alb = land_gain * color(pow(color_map[0], land_gamma), pow(color_map[1], land_gamma),
+                                       pow(color_map[2], land_gamma));
+    color L_land = land_alb / M_PI * (E_dir + E_sky);
+
+    vector H = normalize(L + V);
+    float cos_b = clamp(dot(H, Ng_w), 1e-4, 1.0);
+    float tan2_b = (1.0 - cos_b * cos_b) / (cos_b * cos_b);
+    float sig2 = 0.003 + 0.00512 * wind_speed;
+    float slope_pdf = exp(-tan2_b / sig2) / (M_PI * sig2);
+    float vh = clamp(dot(V, H), 0.0, 1.0);
+    float F = 0.021 + (1.0 - 0.021) * pow(1.0 - vh, 5.0);
+    color L_glint = sun_irradiance * T_sun * F * slope_pdf / (4.0 * mu_v * pow(cos_b, 4.0));
+    float Fv = 0.021 + (1.0 - 0.021) * pow(1.0 - mu_v, 5.0);
+    color L_water = (1.0 - Fv) * water_albedo / M_PI * (E_dir + E_sky) + L_glint;
+    color Lo = (1.0 - water) * L_land + water * L_water;
+
+    float alt = cloud_altitude_km / kpu;
+    float c0, c1;
+    color ins = color(0.0);
+    color tau = color(0.0);
+    if (ellipsoid_roots(p, Vo, r_eq + alt, r_pol + alt, c0, c1) && c1 > 0.0) {
+        point top = p + Vo * c1;
+        march_segment(top, -Vo, 0.0, c1, dot(top, Vo), steps, Ls, r_eq, r_pol, kpu,
+                      beta_r, h_r, bm_sca, bm_ext, h_m, g_m, beta_o3, ins, tau);
+    }
+    color Lout = sun_irradiance * ms_gain * ins + exp(-tau) * Lo;
+
+    if (debug_mode == 1)
+        Lout = color_map;
+    else if (debug_mode == 2)
+        Lout = color(ocean, ice, 1.0);
+    else if (debug_mode == 3)
+        Lout = T_sun;
+    else if (debug_mode == 4)     // the bump's tilt: cosine between bumped and ellipsoid normal
+        Lout = color(dot(Ns, Ng_w));
+    else if (debug_mode == 5)     // the ocean glint term alone
+        Lout = L_glint;
+    else if (debug_mode == 6)     // cosines: Sun zenith, view zenith, view-half
+        Lout = color(mu_s, mu_v, vh);
+    else if (debug_mode == 7)     // the bump's height samples: east - west, north - south, north
+        Lout = color(bump_e - bump_w, bump_n - bump_s, bump_n);
+    else if (debug_mode == 8)     // longitude + pi, geodetic latitude + pi/2 (radians), ocean mask
+        Lout = color(atan2(p[1], p[0]) + M_PI, atan2(p[2] * r_eq * r_eq / (r_pol * r_pol), hypot(p[0], p[1])) + M_PI_2,
+                     ocean);
+
+    BSDF = Lout * emission();
+}

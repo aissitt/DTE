@@ -1,0 +1,65 @@
+{
+  "FF0000": {
+    "name": "Antenna_Tape_NegX",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Antenna_Tape_PosX",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Solar_NegX",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Solar_NegY",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Solar_NegZ",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Solar_PosX",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Solar_PosY",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Solar_PosZ",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  }
+}

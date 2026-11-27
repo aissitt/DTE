@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use DTE, the curated dataset or the benchmark, please cite the paper below."
+title: "DTE: Digital Twin Environment"
+type: software
+authors:
+  - family-names: Issitt
+    given-names: Arianna
+  - family-names: White
+    given-names: Ryan T.
+repository-code: "https://github.com/aissitt/DTE"
+license: Apache-2.0
+preferred-citation:
+  type: conference-paper
+  authors:
+    - family-names: Issitt
+      given-names: Arianna
+    - family-names: White
+      given-names: Ryan T.
+  title: "A Digital Twin Benchmark for Explainable and Robust Autonomous Space Perception: With Physically-Based Rendering, BRDF Materials, and Ephemeris-Driven Illumination"
+  collection-title: "AIAA SCITECH 2027 Forum"
+  year: 2027

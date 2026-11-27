@@ -1,0 +1,367 @@
+[
+  {
+    "Satellite": "ISS",
+    "Depth_cm": 10900,
+    "Length_cm": 7600,
+    "Height_cm": 3100,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Length_cm",
+      "Y": "Depth_cm",
+      "Z": "Height_cm"
+    },
+    "Description_width": "Solar-array / truss span, port-starboard (CAD Y, ~109 m, verified NASA)",
+    "Description_length": "Fore-aft module / array length (CAD X, ~76 m, ~matches NASA 73 m)",
+    "Description_height": "Zenith-nadir height incl. radiators (CAD Z, ~31 m from the model)",
+    "Source_1": "NASA ISS Facts and Figures: 109 m solar-array wingspan, 73 m array length, 419,725 kg (https://www.nasa.gov/international-space-station/space-station-facts-and-figures/)",
+    "Source_2": "Proportions from NASA 3D Resources ISS (Visual Communications Lab, JSC 2011); uniform scale anchored to the verified 109 m width",
+    "Description_attitude": "Truss cross-track (Y/H-bar), modules along-track (X/V-bar); 180 deg roll puts the nadir side (cupola, model -Z) toward Earth (DTE +Z)",
+    "BodyRotationDeg": [
+      180,
+      0,
+      0
+    ]
+  },
+  {
+    "Satellite": "Clementine",
+    "Depth_cm": 386,
+    "Height_cm": 203.6,
+    "Length_cm": 149.6,
+    "ScaleMode": "uniform",
+    "Description_scale": "Uniform scale from the 386 cm width across the solar arrays (NASM engineering model, the only labelled figure; model span 4.1317 units -> 0.934241 m per unit). Depth, Length and Height are the full model box at that scale, with X, Y, Z in Blender axes; the box height includes the antenna and thruster. The octagonal body then measures 1.06 m across against the 114 cm overall figure (-7%): the model's proportions differ from the published ones by that much.",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_up": "Orthogonally up from thruster rim (prism axis)",
+    "Description_width": "Across deployed solar arrays",
+    "Source_1": "https://airandspace.si.edu/collection-objects/clementine-engineering-model/nasm_A20020260000",
+    "Source_2": "https://en.wikipedia.org/wiki/Clementine_(spacecraft)"
+  },
+  {
+    "Satellite": "Jason-1",
+    "Depth_cm": 895,
+    "Length_cm": 356,
+    "Height_cm": 214,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Height_cm",
+      "Y": "Depth_cm",
+      "Z": "Length_cm"
+    },
+    "Description_up": "Along spacecraft body length (CAD Z axis, ~3.56 m)",
+    "Description_width": "Across fully deployed solar arrays (CAD Y axis, ~8.95 m)",
+    "Description_height": "Body height (CAD X axis, ~2.14 m)",
+    "Source_1": "Direct PLY bbox measurement (sat_components_Jason-1c.ply, scaled by solar-array minimum dim 0.95 m)",
+    "Source_2": "https://www.eoportal.org/satellite-missions/jason-1",
+    "BodyRotationDeg": [
+      90,
+      0,
+      90
+    ]
+  },
+  {
+    "Satellite": "Sentinel-6",
+    "Depth_cm": 229,
+    "Length_cm": 513,
+    "Height_cm": 437,
+    "AxisMap": {
+      "X": "Length_cm",
+      "Y": "Height_cm",
+      "Z": "Depth_cm"
+    },
+    "Description_up": "CAD Z extent including deployed structures (~4.37 m)",
+    "Description_width": "CAD long axis = body length (~5.13 m, matches JPL 5.15 m)",
+    "Source_1": "https://www.jpl.nasa.gov/news/press_kits/sentinel-6/facts/ (bus length 5.15 m)",
+    "Source_2": "Native segmented CAD bbox: 5.13 x 2.29 x 4.37 m (uniform scale preserves aspect)",
+    "ScaleMode": "uniform",
+    "BodyRotationDeg": [
+      180,
+      0,
+      0
+    ],
+    "Description_attitude": "CAD +X = flight direction (separation ring / MPPS at -X), CAD -Z = nadir (Poseidon-4 dish); 180 deg roll puts nadir on DTE +Z and CAD -Y on H-bar (= spacecraft +Ys). Source: ESA Sentinel-6 MF POD context (https://ids-doris.org/documents/BC/satellites/Sentinel6A_PODcontext.pdf)"
+  },
+  {
+    "Satellite": "Cassini",
+    "Depth_cm": 400,
+    "Height_cm": 670,
+    "Length_cm": 400,
+    "AxisMap": {
+      "X": "Height_cm",
+      "Y": "Depth_cm",
+      "Z": "Length_cm"
+    },
+    "Description_up": "Up through antenna on top (CAD X axis, ~6.70 m)",
+    "Description_width": "Maximum body + high-gain antenna diameter (CAD Y/Z, ~4.00 m)",
+    "Source_1": "https://science.nasa.gov/mission/cassini/quick-facts/",
+    "Source_2": "https://lasp.colorado.edu/cassini/education/faqs/"
+  },
+  {
+    "Satellite": "ICESat-2",
+    "Depth_cm": 380,
+    "Height_cm": 242.1,
+    "Length_cm": 768.0,
+    "ScaleMode": "uniform",
+    "Description_scale": "Uniform scale from the 12.5 ft (3.8 m) observatory height in the NASA fact sheet (model 3.6327 units -> 1.04606 m per unit); the 8.2 ft base then measures 2.42 m (2.50 published). Depth, Length and Height are the full model box at that scale, Blender axes. The model's single wing is short: 7.68 m along the array axis against the published 32.8 ft (10.0 m) deployed dimension.",
+    "AttitudeModesDeg": {
+      "airplane": [0, 0, 0],
+      "airplane_negative_beta": [0, 0, 180]
+    },
+    "SailboatAboveBetaDeg": 33,
+    "Description_attitude": "As modelled, Antenna_Hemi_Nadir is on DTE +Z (nadir) and the wing extends along DTE -H-bar, which is the orbit normal side. ICESat-2 yaws 180 deg when beta' crosses 0 to keep the Sun off the radiator and on the array (Luthcke et al. 2021), so the wing is on the sunward side: as modelled for beta > 0, rotated 180 deg about nadir for beta < 0. Airplane mode (array axis across track) below about 33 deg beta' (Thomas et al. 2021; Luthcke et al. 2021 give about 45); the sailboat orientation is not modelled, so higher beta is an error.",
+    "Source_3": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2020EA001494",
+    "Source_4": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2020EA001496",
+    "CadModel": "ICESat-2B",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_up": "Along observatory long axis",
+    "Description_width": "Across deployed solar arrays",
+    "Source_1": "https://icesat-2.gsfc.nasa.gov/sites/default/files/page_files/FactSheet_0828_2018_0.pdf",
+    "Source_2": "https://science.nasa.gov/mission/icesat-2/"
+  },
+  {
+    "Satellite": "GoldCube",
+    "Depth_cm": 50,
+    "Length_cm": 50,
+    "Height_cm": 50,
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_up": "Cube edge (CAD Z, 0.5 m)",
+    "Description_width": "Cube edge (CAD X, 0.5 m)",
+    "Source_1": "Synthetic 0.5 m gold-foil cube (GoldCube.glb) for detection-vs-range calibration"
+  },
+  {
+    "Satellite": "ICESatB",
+    "Depth_cm": 781,
+    "Length_cm": 358,
+    "Height_cm": 264,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Length_cm",
+      "Y": "Depth_cm",
+      "Z": "Height_cm"
+    },
+    "Description_width": "Across deployed solar arrays (CAD Y, ~7.81 m)",
+    "Description_scale": "ICESat (GLAS, 2003-2010), not ICESat-2. Uniform scale from the 1.00 m GLAS telescope diameter (0.225 CAD units -> 4.44 m/unit); a solar panel then measures 3.13 m (eoPortal: two 3.2 m panels)",
+    "Description_attitude": "Two modes chosen by solar beta (Scene/attitude_modes.py): airplane (array axis across the orbit plane) for |beta| <= 32 deg, sailboat (array axis in the orbit plane) above, per NSIDC laser operational periods. CAD -Z (telescope) nadir in both. Airplane [180,0,0] maps CAD (X, Y, -Z) -> DTE (V-bar, -H-bar, nadir); sailboat [180,0,90] maps CAD (Y, X, -Z) -> DTE (V-bar, H-bar, nadir). The davis897 sequence (beta 70.7 deg) is sailboat.",
+    "Source_1": "https://eoportal.org/satellite-missions/icesat",
+    "Source_2": "https://nsidc.org/sites/default/files/laseroperationalperiods.pdf",
+    "AttitudeModesDeg": {
+      "airplane": [180, 0, 0],
+      "sailboat": [180, 0, 90]
+    },
+    "SailboatAboveBetaDeg": 32
+  },
+  {
+    "Satellite": "GRACEB",
+    "Depth_cm": 196.0,
+    "Length_cm": 320.7,
+    "Height_cm": 130.3,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Bus length 3.122 m on the body panel length (7.661 units) -> 0.407519 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Bus width 1.96 m vs published 1.942 m; bus height 0.81 m vs 0.72 m. Overall length exceeds the bus by small fittings",
+    "Source_1": "https://www.eoportal.org/satellite-missions/grace",
+    "Source_2": "https://earth.esa.int/eogateway/missions/grace/description"
+  },
+  {
+    "Satellite": "AcrimSATB",
+    "Depth_cm": 178.0,
+    "Length_cm": 166.7,
+    "Height_cm": 68.0,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Deployed array span 178 cm on the array width (11051 units) -> 0.000161067 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Overall height 68 cm vs published 69 cm stowed. Body 74 cm vs published 77.5-79 cm, about 5% small",
+    "Source_1": "https://www.eoportal.org/satellite-missions/acrimsat"
+  },
+  {
+    "Satellite": "CALIPSO",
+    "Depth_cm": 972.0,
+    "Length_cm": 194.9,
+    "Height_cm": 247.1,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Deployed array span 9.72 m on the model span -> 0.0427091 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Height 2.47 m vs published 2.46 m; width 1.95 m vs 1.91 m; telescope 1.04 m vs 1.0 m",
+    "Source_1": "https://www.eoportal.org/satellite-missions/calipso"
+  },
+  {
+    "Satellite": "CloudSatB",
+    "Depth_cm": 181.2,
+    "Length_cm": 508.0,
+    "Height_cm": 226.0,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Array span 5.08 m tip to tip on the model span -> 0.157558 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Height 2.26 m vs main structure 2.54 x 2.03 x 2.29 m. The model is out of proportion: CPR dish 1.45 x 0.96 m vs published 1.85 m",
+    "Source_1": "https://www.eoportal.org/satellite-missions/cloudsat"
+  },
+  {
+    "Satellite": "CloudSatC",
+    "Depth_cm": 221.3,
+    "Length_cm": 508.0,
+    "Height_cm": 294.6,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Array span 5.08 m tip to tip on the model span -> 0.919457 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Width 2.21 m and height 2.95 m vs main structure 2.54 x 2.03 x 2.29 m. CPR dish 1.73 m vs published 1.85 m",
+    "Source_1": "https://www.eoportal.org/satellite-missions/cloudsat"
+  },
+  {
+    "Satellite": "EO-1",
+    "Depth_cm": 465.1,
+    "Length_cm": 550.5,
+    "Height_cm": 182.7,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Array length 5.25 m on the long axis of the tilted wing (122.967 units, PCA) -> 0.0426944 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Panel width 1.28 m vs published 1.26 m; X-band enclosure 33.7 cm vs 33 cm; overall height 1.83 m vs bus table 2 m",
+    "Source_1": "https://www.eoportal.org/satellite-missions/eo-1"
+  },
+  {
+    "Satellite": "Landsat5",
+    "Depth_cm": 430.0,
+    "Length_cm": 858.4,
+    "Height_cm": 484.6,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Height 4.3 m on the model X extent (1.59 units). Weakest anchor in this set: the figure comes from a search excerpt of the JPL Mission and Spacecraft Library, whose page returned 404 when opened directly -> 2.7044 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Width 2.6 m vs the same excerpt 2.2 m; mast and dish 3.2 m vs published 4 m boom",
+    "Source_1": "https://space.jpl.nasa.gov/msl/QuickLooks/landsat4QL.html",
+    "Source_2": "https://www.eoportal.org/satellite-missions/landsat-4-5"
+  },
+  {
+    "Satellite": "Landsat8",
+    "Depth_cm": 497.0,
+    "Length_cm": 1225.9,
+    "Height_cm": 1003.7,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Solar array length 32 ft (9.75 m) on the array cell length (about 9.75 units, PCA), so the model is already in metres. The figure comes from search excerpts of NASA SVS and Satellite Today; the SVS page returned 503 when opened directly -> 1 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Array width 2.74 m vs one low-reliability 2.6 m figure. Sources disagree on body height (16 vs 20 ft)",
+    "Source_1": "https://svs.gsfc.nasa.gov/11490",
+    "Source_2": "https://www.satellitetoday.com/government-military/2012/12/17/new-landsat-satellite-scheduled-for-launch/"
+  },
+  {
+    "Satellite": "TDRS-D",
+    "Depth_cm": 2037.3,
+    "Length_cm": 1264.5,
+    "Height_cm": 555.5,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "TDRS-D (TDRS-4), first generation, as NASA identifies this model. Uniform scale from the 4.9 m single-access dish on the model reflector (5.08 units) -> 0.964567 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Published 17.4 m x 14.2 m. Width across dishes comes out 12.6 m, 11% under. Array span comes out 20.4 m, 17% over: the model wings are long. Scaling to the span instead would make the dish 4.2 m and the width 10.9 m, a worse fit overall",
+    "Source_1": "https://directory.eoportal.org/satellite-missions/tdrs",
+    "Source_2": "https://space.jpl.nasa.gov/msl/QuickLooks/tdrssQL.html",
+    "Source_3": "https://space.skyrocket.de/doc_sdat/tdrs-1.htm"
+  },
+  {
+    "Satellite": "CubeSat_2_RU",
+    "Depth_cm": 24.4,
+    "Length_cm": 10.0,
+    "Height_cm": 22.7,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Generic 2U CubeSat: CDS Rev 14.1 length 227 mm on the model body length -> 0.0453818 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Body width 9.8 x 10.05 cm vs 10 x 10 cm. Tape antenna length is whatever the model has, no source",
+    "Source_1": "https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf",
+    "Source_2": "https://cubesat-specs.readthedocs.io/en/latest/_modules/cubesat_specs/form_factors.html"
+  },
+  {
+    "Satellite": "Firefly",
+    "Depth_cm": 47.0,
+    "Length_cm": 59.8,
+    "Height_cm": 47.0,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "3U width 10 cm on the model body width -> 0.0338066 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Low confidence. The core is about 17 cm long vs published 30 cm, and the 3 m gravity-gradient boom is not modelled at full length, so overall size is not a flight size",
+    "Source_1": "https://www.eoportal.org/satellite-missions/firefly",
+    "Source_2": "https://www.nature.com/doifinder/10.1038/508300a"
+  },
+  {
+    "Satellite": "OSTM_Jason-2",
+    "Depth_cm": 365.6,
+    "Length_cm": 833.0,
+    "Height_cm": 198.9,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "Poseidon-3 dish 120 cm on the model reflector disc (0.324 units) -> 3.7037 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Length 3.66 m vs KeepTrack 3.7 m; bus 0.96 m vs generic Proteus 0.954 m. Array span 8.33 m is under KeepTrack 9.7 m",
+    "Source_1": "https://www.eoportal.org/satellite-missions/jason-2",
+    "Source_2": "https://keeptrack.space/satellite/33105"
+  },
+  {
+    "Satellite": "QuikSCAT",
+    "Depth_cm": 600.5,
+    "Length_cm": 231.4,
+    "Height_cm": 405.8,
+    "ScaleMode": "uniform",
+    "AxisMap": {
+      "X": "Depth_cm",
+      "Y": "Length_cm",
+      "Z": "Height_cm"
+    },
+    "Description_scale": "SeaWinds reflector 1 m on the model reflector (1.25 units) -> 0.8 m per model unit. Depth, Length and Height are the full model box at that scale, with X, Y, Z in CAD axes",
+    "Description_checks": "Bus 2.02 m on its long side vs published 2.2 m. Span 6.0 m vs KeepTrack 3.8 m, which would make the reflector 0.5 m, so KeepTrack was not used",
+    "Source_1": "https://www.eoportal.org/satellite-missions/quikscat",
+    "Source_2": "https://keeptrack.space/satellite/25789"
+  }
+]

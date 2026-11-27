@@ -1,0 +1,21 @@
+{
+  "compute_octree_coverage": false,
+  "plot_octree_coverage": false,
+  "plot_ellipsoid_coverage": false,
+  "coverage": {
+    "n_poi": 10000,
+    "s2_deg": 2.0,
+    "mig_C": 1.0,
+    "mig_beta": 1.5,
+    "mig_norm": 0.25
+  },
+  "scoring": {
+    "ema_alpha": 0.2,
+    "earth_limb_margin": 1.05,
+    "weights": {
+      "visibility": 0.15,
+      "info": 0.6,
+      "sun": 0.15
+    }
+  }
+}

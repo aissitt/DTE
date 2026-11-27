@@ -1,0 +1,6 @@
+heuristic/test/Sentinel-6_LEO_NMC_dx46.80_lvlh_ecl
+heuristic/test/Sentinel-6_LEO_NMC_dx46.80_tumble30_ecl
+heuristic/test/Sentinel-6_LEO_NMC_dx46.80_tumble6_ecl
+heuristic/test/Sentinel-6_LEO_VBAR_dx46.80_lvlh_ecl
+heuristic/test/Sentinel-6_LEO_VBAR_dx46.80_tumble30_ecl
+heuristic/test/Sentinel-6_LEO_VBAR_dx46.80_tumble6_ecl

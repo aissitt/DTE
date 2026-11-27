@@ -1,0 +1,40 @@
+// Atmosphere shell (top of atmosphere). On the front face the camera ray is marched
+// from the shell down to the cloud layer when it is headed for the ground (the
+// surface shader covers the air below the clouds), or all the way through when it
+// grazes the limb. Emits the in-scattered sunlight and passes the scene behind
+// through the view transmittance. Back faces are fully transparent.
+#include "earth_atmosphere.h"
+
+shader earth_atmosphere(
+    vector sun_dir = vector(0, 0, 1),
+    ATMO_PARAMS,
+    int steps = 24,
+    output closure color BSDF = transparent()
+)
+{
+    if (backfacing()) {
+        BSDF = transparent();
+        return;
+    }
+    float kpu = km_per_unit;
+    color bm_ext = aerosol_extinction(aod_550, h_m, angstrom);
+    point o = transform("object", P);
+    vector d = normalize(transform("common", "object", -I));
+    vector Ls = normalize(transform("common", "object", sun_dir));
+    float b = dot(o, d);
+    float t_exit = -2.0 * b;
+    float g0, g1, c0, c1;
+    int ground = ellipsoid_roots(o, d, r_eq, r_pol, g0, g1) && g0 > 0.0;
+    float alt = cloud_altitude_km / kpu;
+    ellipsoid_roots(o, d, r_eq + alt, r_pol + alt, c0, c1);
+    float t_end = ground ? c0 : t_exit;
+    if (t_end <= 0.0) {
+        BSDF = transparent();
+        return;
+    }
+    color ins, tau;
+    march_segment(o, d, 0.0, t_end, -b, steps, Ls, r_eq, r_pol, kpu,
+                  beta_r, h_r, aerosol_ssa * bm_ext, bm_ext, h_m, g_m,
+                  beta_o3, ins, tau);
+    BSDF = (sun_irradiance * ms_gain * ins) * emission() + exp(-tau) * transparent();
+}

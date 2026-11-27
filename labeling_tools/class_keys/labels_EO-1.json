@@ -1,0 +1,72 @@
+{
+  "FF0000": {
+    "name": "Antenna_SBand_Nadir",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Antenna_SBand_Zenith",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Antenna_XBand_Phased",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Solar",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Startracker",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Telescope_ALI",
+    "supercategory": "component",
+    "kind": "telescope",
+    "class": "instrument",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Thruster_1",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Thruster_2",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "00FF7F": {
+    "name": "Thruster_PPT",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "FF0000": {
+    "name": "Antenna_Comm",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Antenna_SeaWinds",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Solar_NegX",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Solar_PosX",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Startracker_1",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Startracker_2",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  }
+}

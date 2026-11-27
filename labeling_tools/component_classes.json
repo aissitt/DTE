@@ -1,0 +1,68 @@
+{
+  "_doc": "Source of truth for what every CAD component is. See labeling_tools/component_classes.py, which writes these fields into class_keys/labels_<SAT>.json. kind = what the part physically is; class = the six-class training label. overrides = per-satellite reviewer decisions that differ from the kind's default class.",
+  "kind_by_prefix": {
+    "solar": "solar",
+    "antenna": "antenna",
+    "startracker": "startracker",
+    "thruster": "thruster",
+    "body": "body",
+    "instrument": "instrument",
+    "telescope": "telescope",
+    "laser": "laser",
+    "probe": "probe",
+    "radiator": "radiator",
+    "rtg": "rtg",
+    "boom": "boom"
+  },
+  "class_by_kind": {
+    "solar": "solar",
+    "antenna": "antenna",
+    "startracker": "startracker",
+    "thruster": "thruster",
+    "body": "body",
+    "instrument": "instrument",
+    "telescope": "instrument",
+    "laser": "instrument",
+    "probe": "instrument",
+    "radiator": "body",
+    "rtg": "body",
+    "boom": "body"
+  },
+  "overrides": {
+    "GRACEB": {
+      "Antenna_GPS_Backup": {"class": "body"},
+      "Antenna_GPS_Nav": {"class": "body"},
+      "Antenna_GPS_Occ": {"class": "body"},
+      "Antenna_KBand": {"class": "body"},
+      "Startracker_NegX": {"class": "body"},
+      "Startracker_PosX": {"class": "body"}
+    },
+    "CALIPSO": {"Antenna_XBand": {"class": "body"}},
+    "Sentinel-6": {
+      "Antenna_GNSS_Aft": {"class": "body"},
+      "Antenna_GNSS_Fore": {"class": "body"},
+      "Antenna_GNSS_Top": {"class": "body"}
+    },
+    "Landsat5": {
+      "Antenna_GPS": {"fused_group": "Antenna_Mast"},
+      "Antenna_HighGain": {"fused_group": "Antenna_Mast"}
+    },
+    "CloudSatB": {
+      "Antenna_CPR_Main": {"fused_group": "Antenna"},
+      "Antenna_CPR_Secondary": {"fused_group": "Antenna"},
+      "Antenna_TTC": {"class": "antenna", "fused_group": "Antenna"}
+    },
+    "CloudSatC": {
+      "Antenna_CPR_Main": {"fused_group": "Antenna"},
+      "Antenna_CPR_Secondary": {"fused_group": "Antenna"},
+      "Antenna_TTC": {"class": "antenna", "fused_group": "Antenna"}
+    },
+    "Landsat8": {
+      "Antenna_GPS_1": {"class": "body"},
+      "Antenna_GPS_2": {"class": "body"},
+      "Antenna_GPS_3": {"class": "body"},
+      "Antenna_Nadir_NegY": {"class": "body"},
+      "Antenna_Nadir_PosY": {"class": "body"}
+    }
+  }
+}

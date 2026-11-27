@@ -1,0 +1,62 @@
+// Lunar surface radiance (emission in I/F-consistent units: a Lambertian surface of
+// albedo A under the Sun renders at sun_irradiance * A * cos / pi).
+// Hapke (1981/2002) bidirectional reflectance without macroscopic roughness:
+//   I/F = (w / 4) mu0 / (mu0 + mu) [p(g) (1 + B(g)) + H(mu0) H(mu) - 1]
+// with a two-term Henyey-Greenstein phase function p(g) = (1 + c)/2 HG(b, back) +
+// (1 - c)/2 HG(b, forward), the shadow-hiding opposition surge B(g) = B0 / (1 +
+// tan(g/2) / h), and H(x) = (1 + 2x) / (1 + 2 sqrt(1 - w) x). The single-scattering
+// albedo w is scaled per pixel by the colour map relative to its mean, so the
+// global photometry follows the Hapke parameters and the map supplies local contrast.
+#include "height_bump.h"
+
+shader moon_surface(
+    color color_map = color(0.5),
+    float color_map_mean = 0.5,
+    normal Normal = N,
+    vector sun_dir = vector(0, 0, 1),
+    float sun_irradiance = 3.14159265,
+    float w = 0.27,
+    float b = 0.25,
+    float c = 0.55,
+    float B0 = 1.0,
+    float h = 0.07,
+    BUMP_PARAMS,
+    output closure color BSDF = emission()
+)
+{
+    vector V = normalize(I);
+    vector L = normalize(sun_dir);
+    point p_obj = transform("object", P);
+    normal Ngeo = normalize(transform("object", "common", normalize(vector(p_obj))));
+    normal Ns = normalize(Normal);
+    if (bump_height != 0.0)       // the DEM bump (height_bump.h)
+        Ns = normalize(transform("object", "common", height_bump(p_obj, normalize(vector(p_obj)), bump_e, bump_w,
+                                                                 bump_n, bump_s, bump_height, bump_du, bump_dv,
+                                                                 bump_v, bump_k)));
+    if (dot(Ns, Ngeo) < 0.0)
+        Ns = -Ns;
+    float mu0 = dot(Ns, L);
+    float mu = dot(Ns, V);
+    if (mu0 <= 0.0 || mu <= 0.0 || dot(Ngeo, L) <= 0.0) {
+        BSDF = color(0.0) * emission();
+        return;
+    }
+    float cos_g = clamp(dot(L, V), -1.0, 1.0);
+    float g = acos(cos_g);
+    float b2 = b * b;
+    float hg_back = (1.0 - b2) / pow(1.0 - 2.0 * b * cos_g + b2, 1.5);
+    float hg_fwd = (1.0 - b2) / pow(1.0 + 2.0 * b * cos_g + b2, 1.5);
+    float p = 0.5 * (1.0 + c) * hg_back + 0.5 * (1.0 - c) * hg_fwd;
+    float Bg = B0 / (1.0 + tan(0.5 * g) / h);
+
+    color tint = color_map / max(color_map_mean, 1e-4);
+    color IF = color(0.0);
+    for (int k = 0; k < 3; k++) {
+        float wk = clamp(w * tint[k], 0.0, 0.999);
+        float gam = sqrt(1.0 - wk);
+        float H0 = (1.0 + 2.0 * mu0) / (1.0 + 2.0 * gam * mu0);
+        float H1 = (1.0 + 2.0 * mu) / (1.0 + 2.0 * gam * mu);
+        IF[k] = (wk / 4.0) * mu0 / (mu0 + mu) * (p * (1.0 + Bg) + H0 * H1 - 1.0);
+    }
+    BSDF = (sun_irradiance / M_PI) * IF * emission();
+}

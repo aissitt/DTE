@@ -1,0 +1,82 @@
+diff --git a/hloc/extract_features.py b/hloc/extract_features.py
+index ab9456a..0e80503 100644
+--- a/hloc/extract_features.py
++++ b/hloc/extract_features.py
+@@ -1,6 +1,7 @@
+ import argparse
+ import collections.abc as collections
+ import glob
++import os
+ import pprint
+ from pathlib import Path
+ from types import SimpleNamespace
+@@ -259,8 +260,16 @@ def main(
+     Model = dynamic_load(extractors, conf["model"]["name"])
+     model = Model(conf["model"]).eval().to(device)
+ 
++    # Default to single-process dataloading and no pinned memory to avoid /dev/shm
++    # bus errors on nodes with limited shared memory; allow overrides via env vars.
++    num_workers = int(os.environ.get("HLOC_NUM_WORKERS", "0") or 0)
++    pin_memory = os.environ.get("HLOC_PIN_MEMORY", "0").lower() not in (
++        "0",
++        "false",
++        "no",
++    )
+     loader = torch.utils.data.DataLoader(
+-        dataset, num_workers=1, shuffle=False, pin_memory=True
++        dataset, num_workers=max(0, num_workers), shuffle=False, pin_memory=pin_memory
+     )
+     for idx, data in enumerate(tqdm(loader)):
+         name = dataset.names[idx]
+diff --git a/hloc/match_features.py b/hloc/match_features.py
+index 679e81e..edbc759 100644
+--- a/hloc/match_features.py
++++ b/hloc/match_features.py
+@@ -133,6 +133,21 @@ class FeaturePairsDataset(torch.utils.data.Dataset):
+             for k, v in grp.items():
+                 data[k + "1"] = torch.from_numpy(v.__array__()).float()
+             data["image1"] = torch.empty((1,) + tuple(grp["image_size"])[::-1])
++        # Some extractors (e.g., SuperPoint) do not provide scales/orientations,
++        # but matchers like AdaLAM require them. Provide safe fallbacks so the
++        # matcher can still run instead of crashing.
++        for side in ("0", "1"):
++            kps = data.get(f"keypoints{side}")
++            if kps is None:
++                continue
++            if f"scales{side}" not in data:
++                data[f"scales{side}"] = torch.ones(
++                    (1, kps.shape[1]), dtype=kps.dtype
++                )
++            if f"oris{side}" not in data:
++                data[f"oris{side}"] = torch.zeros(
++                    (1, kps.shape[1]), dtype=kps.dtype
++                )
+         return data
+ 
+     def __len__(self):
+diff --git a/hloc/reconstruction.py b/hloc/reconstruction.py
+index 69c0100..5d4882c 100644
+--- a/hloc/reconstruction.py
++++ b/hloc/reconstruction.py
+@@ -79,11 +79,20 @@ def incremental_mapping(
+         )
+         pbars[-1].update(2)
+ 
++    opts = pycolmap.IncrementalPipelineOptions()
++    for k, v in (options or {}).items():
++        if hasattr(opts, k):
++            setattr(opts, k, v)
++        elif hasattr(opts.mapper, k):
++            setattr(opts.mapper, k, v)
++        else:
++            logger.warning(f"Unknown mapper option: {k}")
++
+     reconstructions = pycolmap.incremental_mapping(
+         database_path,
+         image_dir,
+         sfm_path,
+-        options=options or {},
++        options=opts,
+         initial_image_pair_callback=restart_progress_bar,
+         next_image_callback=lambda: pbars[-1].update(1),
+     )

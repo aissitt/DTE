@@ -1,0 +1,293 @@
+{
+  "description": "Measured spacecraft material classes (docs/SPACECRAFT_MATERIALS.md) and their assignment to the materials of each segmented CAD model. base_color is linear Rec.709; metallic classes use specular_tint as the F82 edge tint, dielectric classes use ior. detail keeps the material's image texture as luminance detail around the class colour (normalised to mean 1); drop removes a baked ambient-occlusion texture; keep leaves the material exactly as modelled.",
+  "classes": {
+    "gold_mli": {
+      "base_color": [
+        0.773,
+        0.253,
+        0.054
+      ],
+      "metallic": 1.0,
+      "roughness": 0.17,
+      "specular_tint": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "silver_mli": {
+      "base_color": [
+        0.883,
+        0.914,
+        0.891
+      ],
+      "metallic": 1.0,
+      "roughness": 0.17,
+      "specular_tint": [
+        0.87,
+        0.9,
+        0.93
+      ]
+    },
+    "white_paint_z93p": {
+      "base_color": [
+        0.941,
+        0.943,
+        0.924
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "ior": 1.5
+    },
+    "white_paint_a276": {
+      "base_color": [
+        0.872,
+        0.908,
+        0.916
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "ior": 1.5
+    },
+    "beta_cloth": {
+      "base_color": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "metallic": 0.0,
+      "roughness": 1.0,
+      "ior": 1.5
+    },
+    "black_paint": {
+      "base_color": [
+        0.005,
+        0.005,
+        0.005
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "ior": 1.5
+    },
+    "black_kapton": {
+      "base_color": [
+        0.008,
+        0.012,
+        0.019
+      ],
+      "metallic": 0.0,
+      "roughness": 0.17,
+      "ior": 1.7
+    },
+    "cell_triple": {
+      "base_color": [
+        0.011,
+        0.005,
+        0.005
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "ior": 1.33
+    },
+    "cell_si": {
+      "base_color": [
+        0.012,
+        0.023,
+        0.033
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "ior": 1.33
+    },
+    "array_back_cfrp": {
+      "base_color": [
+        0.031,
+        0.031,
+        0.031
+      ],
+      "metallic": 0.0,
+      "roughness": 0.57,
+      "ior": 1.5
+    },
+    "al_polished": {
+      "base_color": [
+        0.846,
+        0.839,
+        0.818
+      ],
+      "metallic": 1.0,
+      "roughness": 0.15,
+      "specular_tint": [
+        0.87,
+        0.9,
+        0.93
+      ]
+    },
+    "al_machined": {
+      "base_color": [
+        0.626,
+        0.616,
+        0.596
+      ],
+      "metallic": 1.0,
+      "roughness": 0.72,
+      "specular_tint": [
+        0.87,
+        0.9,
+        0.93
+      ]
+    },
+    "al_clear_anodized": {
+      "base_color": [
+        0.624,
+        0.619,
+        0.583
+      ],
+      "metallic": 1.0,
+      "roughness": 0.5,
+      "specular_tint": [
+        0.87,
+        0.9,
+        0.93
+      ]
+    },
+    "al_alodine": {
+      "base_color": [
+        0.618,
+        0.516,
+        0.246
+      ],
+      "metallic": 1.0,
+      "roughness": 0.5,
+      "specular_tint": [
+        0.87,
+        0.9,
+        0.93
+      ]
+    },
+    "al_black_anodized": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6,
+      "ior": 1.5
+    },
+    "osr": {
+      "base_color": [
+        0.94,
+        0.94,
+        0.91
+      ],
+      "metallic": 1.0,
+      "roughness": 0.02,
+      "specular_tint": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "gold_plating": {
+      "base_color": [
+        1.0,
+        0.774,
+        0.284
+      ],
+      "metallic": 1.0,
+      "roughness": 0.2,
+      "specular_tint": [
+        0.97,
+        1.0,
+        0.98
+      ]
+    }
+  },
+  "assignments": {
+    "Jason-1": {
+      "Foil Color Surfaces": "gold_mli",
+      "TRSR_Gold": "gold_mli",
+      "Main Body 1": "gold_mli",
+      "Main Body 2": "gold_mli",
+      "Main Body 3": "gold_mli",
+      "LRA Instrument": "gold_mli",
+      "DORIS_Foil Color Surface": "gold_mli",
+      "Engine Base": "gold_mli",
+      "Satellite_Base": "gold_mli",
+      "Satellite Dish_Gold": "gold_mli",
+      "JMR_Gold": "gold_mli",
+      "Black Surfaces": "black_paint",
+      "Satellite Dish_Black": "black_paint",
+      "JMR_Black": "black_paint",
+      "Solar Panels_Base": "array_back_cfrp",
+      "Solar Panels_backside": "array_back_cfrp",
+      "Solar Panels_Struts": "al_machined",
+      "Satellite Dish_Grey": "al_machined",
+      "JMR_Grey": "al_machined",
+      "Mitalic_Bracket_2": "al_machined",
+      "Thrusters": "al_black_anodized",
+      "Thruster_4": "al_black_anodized",
+      "Solar Panels_Rim": "white_paint_a276",
+      "TRSR_White": "white_paint_a276",
+      "DORIS_White Surface": "white_paint_a276",
+      "Satellite_Dish": "white_paint_a276",
+      "White Surfaces": "osr",
+      "JMR_White": "white_paint_a276",
+      "Solar Panel 1": "keep",
+      "Solar Panel 2": "keep",
+      "Solar Panel 3": "keep",
+      "Solar Panel 4": "keep",
+      "Solar Panel 5": "keep",
+      "Solar Panel 6": "keep",
+      "Solar Panel 7": "keep",
+      "Solar Panel 8": "keep",
+      "Square Panels 1": "osr:detail",
+      "Square Panels 2": "osr:detail"
+    },
+    "Clementine": {
+      "foil_silver": "silver_mli",
+      "AO_dish": "white_paint_a276:drop",
+      "AO_hinges": "al_machined:drop",
+      "tex_01": "keep",
+      "foil_white": "black_kapton:detail",
+      "foil_gold": "keep",
+      "radiator": "osr:detail",
+      "shiny_panel": "keep"
+    },
+    "ICESatB": {
+      "terra_genericgo": "gold_mli",
+      "terra_genericgo_2": "gold_mli",
+      "terra_genericgo_3": "gold_mli",
+      "icesat_black_body": "black_paint",
+      "icesat_black_body.001": "keep",
+      "icesat_grey": "beta_cloth",
+      "icesat_grey.001": "keep",
+      "icesat_grey_metal": "al_machined",
+      "icesat_grey_metal.001": "al_machined",
+      "icesat_grey_metal_3": "al_machined",
+      "icesat_grey_metal_2": "al_clear_anodized",
+      "UV": "osr:detail",
+      "UV.001": "keep"
+    },
+    "Sentinel-6": {
+      "aluminum": "al_polished",
+      "plasic white": "white_paint_a276",
+      "solar cell": "cell_triple",
+      "array gold trim": "gold_plating",
+      "solarArray": "keep",
+      "array_back": "array_back_cfrp",
+      "metalAO": "al_clear_anodized:drop",
+      "UV": "al_machined:drop",
+      "foil_silver": "silver_mli",
+      "foil_orange": "gold_mli",
+      "foil orange antenna": "gold_mli",
+      "black_metal": "al_black_anodized",
+      "iron": "al_alodine",
+      "mirror chrome": "osr",
+      "black_krinkle": "black_kapton",
+      "whiteAO": "white_paint_a276:drop",
+      "gunmetal": "al_machined"
+    }
+  }
+}

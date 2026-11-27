@@ -1,0 +1,67 @@
+{
+  "FF0000": {
+    "name": "Antenna_GPS",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true,
+    "fused_group": "Antenna_Mast"
+  },
+  "00FF00": {
+    "name": "Antenna_HighGain",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true,
+    "fused_group": "Antenna_Mast"
+  },
+  "0000FF": {
+    "name": "Antenna_Omni",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Solar",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Thruster_1",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Thruster_2",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Thruster_3",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Thruster_4",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  }
+}

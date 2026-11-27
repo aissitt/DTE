@@ -1,0 +1,107 @@
+{
+  "FF0000": {
+    "name": "Antenna_GPS_1",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Antenna_GPS_2",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Antenna_Hemi_Nadir",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Antenna_Hemi_Zenith",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Antenna_LRA",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Antenna_Ogive_1",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Antenna_Ogive_2",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Radiator_ATLAS_D",
+    "supercategory": "component",
+    "kind": "radiator",
+    "class": "body",
+    "on_body": true
+  },
+  "00FF7F": {
+    "name": "Radiator_ATLAS_Main",
+    "supercategory": "component",
+    "kind": "radiator",
+    "class": "body",
+    "on_body": true
+  },
+  "9400D3": {
+    "name": "Radiator_Plates",
+    "supercategory": "component",
+    "kind": "radiator",
+    "class": "body",
+    "on_body": true
+  },
+  "FFD700": {
+    "name": "Solar",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "DC143C": {
+    "name": "Startracker_1",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "20B2AA": {
+    "name": "Startracker_2",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "8A2BE2": {
+    "name": "Telescope",
+    "supercategory": "component",
+    "kind": "telescope",
+    "class": "instrument",
+    "on_body": true
+  }
+}

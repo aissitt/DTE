@@ -1,0 +1,6 @@
+{
+  "rso_attitude_mode": "tumble",
+  "rso_tumble_rate_x_deg_min": 5.0,
+  "camera": {"lens_mm": 85.0},
+  "hilmi_cameras": {"render": false}
+}

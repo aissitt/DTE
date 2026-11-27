@@ -1,0 +1,49 @@
+{
+  "labeling": {
+    "blender_path": "",
+    "output_root": "labeling_tools/images",
+    "segmented_blend": "",
+    "labels_json": "",
+    "res": [640, 640],
+    "seconds": 4,
+    "az": 45.0,
+    "el": 20.0,
+    "dist": 2.0,
+    "depth": "png16",
+    "paths": [
+      "orbit(deg=360,el=20)",
+      "spiral(el0=0,el1=50,deg=360)",
+      "yaw_sweep(az0=-90,az1=90,el=10)",
+      "pitch_sweep(el0=0,el1=60,az=45)"
+    ],
+    "persp": false,
+    "encode": false,
+    "skip_existing": true,
+    "dte": {
+      "enable": true,
+      "use_segmented_glb": true,
+      "segmented_cad_dir": "CAD/segmented",
+      "segmented_glb": "",
+      "labels_json": "auto",
+      "render_masks": true,
+      "mask_output_dirname": "chaser_masks",
+      "suppress_non_rso": true,
+      "export_coco": true,
+      "export_yolo_grouped": true
+    }
+  },
+  "transforms_style": "both",
+  "export_transforms_frames": ["camera", "world", "lvlh"],
+  "intrinsics_only": false,
+  "export_chaser_transforms": true,
+  "export_object_transforms": true,
+  "megapose_export": false,
+  "megapose_include_depth": true,
+  "megapose_output_dir": "megapose_examples/Jason1Scene",
+  "megapose_label": "Jason-1",
+  "megapose_bbox_mode": "project",
+  "megapose_glb": "CAD/segmented/sat_components_Jason-1.glb",
+  "megapose_textures_dir": "",
+  "megapose_depth_format": "exr",
+  "megapose_preview_frames": 6
+}

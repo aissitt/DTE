@@ -1,0 +1,8 @@
+{
+  "configs": {
+    "orbit": "configs/slam_spin_slow/orbit_config.json",
+    "scoring": "configs/scoring_config.json",
+    "labeling": "configs/labeling_config.json",
+    "render": "configs/slam_spin_slow/render_config.json"
+  }
+}

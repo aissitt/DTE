@@ -1,0 +1,88 @@
+{
+  "framerate": 10.0,
+  "frames": -1,
+  "ephemeris_file": "Skyfield/de430t.bsp",
+  "cad_dir": "CAD",
+  "results_root": "3dgs_runs",
+  "satellite_scale_mode": "per_axis",
+  "camera": {
+    "lens_mm": 60.0,
+    "sensor_width_mm": 36.0,
+    "clip_start_m": 0.1,
+    "clip_end_km": 20000,
+    "resolution_x": 800,
+    "resolution_y": 800
+  },
+  "plot_templates": {
+    "orbit_plot": "orbit_plot_dx{delta_x}_z0{z0}_frames{total_frames}.png",
+    "ellipsoid_coverage": "ellipsoid_coverage_{inspection_orbit}_{RSO_name}_dx{delta_x}_frames{total_frames}.png",
+    "octree_coverage": "octree_coverage_{inspection_orbit}_{RSO_name}_dx{delta_x}_frames{total_frames}.png"
+  },
+  "filter_eclipse": true,
+  "render_engine": "CYCLES",
+  "use_gpu": true,
+  "compute_backend": "OPTIX",
+  "save_orbit_summary": true,
+  "save_frames": true,
+  "render_chaser": true,
+  "render_depth": true,
+  "plot_orbit": false,
+  "hilmi_cameras": {
+    "enable": true,
+    "export": true,
+    "vision_convention": true,
+    "render": true,
+    "vbar_offset_m": 20.0,
+    "hbar_offset_m": 20.0,
+    "rbar_offset_m": 20.0,
+    "extra": [
+      {
+        "name": "HILMI_X1",
+        "slug": "diag1",
+        "pos_m": [
+          11.547,
+          11.547,
+          11.547
+        ]
+      },
+      {
+        "name": "HILMI_X2",
+        "slug": "diag2",
+        "pos_m": [
+          11.547,
+          -11.547,
+          -11.547
+        ]
+      },
+      {
+        "name": "HILMI_X3",
+        "slug": "diag3",
+        "pos_m": [
+          -11.547,
+          11.547,
+          -11.547
+        ]
+      },
+      {
+        "name": "HILMI_X4",
+        "slug": "diag4",
+        "pos_m": [
+          -11.547,
+          -11.547,
+          11.547
+        ]
+      }
+    ]
+  },
+  "output_path": "output_runs/slam_spin",
+  "use_brdf": true,
+  "disable_reflective_sat_materials": false,
+  "export_transforms_frames": [
+    "camera",
+    "world",
+    "lvlh",
+    "body"
+  ],
+  "fill_light_fraction": 0.4,
+  "view_exposure_stops": 0.0
+}

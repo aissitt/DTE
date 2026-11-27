@@ -1,0 +1,39 @@
+{
+  "framerate": 0.2,
+  "frames": -1,
+  "output_path": "",
+  "ephemeris_file": "Skyfield/de430t.bsp",
+  "cad_dir": "CAD",
+  "results_root": "3dgs_runs",
+  "satellite_scale_mode": "per_axis",
+  "camera": {
+    "lens_mm": 50.0,
+    "sensor_width_mm": 36.0,
+    "clip_start_m": 0.1,
+    "clip_end_km": 100000,
+    "resolution_x": 640,
+    "resolution_y": 640
+  },
+  "plot_templates": {
+    "orbit_plot": "orbit_plot_dx{delta_x}_z0{z0}_frames{total_frames}.png",
+    "ellipsoid_coverage": "ellipsoid_coverage_{inspection_orbit}_{RSO_name}_dx{delta_x}_frames{total_frames}.png",
+    "octree_coverage": "octree_coverage_{inspection_orbit}_{RSO_name}_dx{delta_x}_frames{total_frames}.png"
+  },
+  "filter_eclipse": true,
+  "use_brdf": true,
+  "render_engine": "CYCLES",
+  "use_gpu": true,
+  "compute_backend": "OPTIX",
+  "disable_reflective_sat_materials": false,
+  "save_orbit_summary": true,
+  "save_frames": true,
+  "render_chaser": true,
+  "render_depth": true,
+  "plot_orbit": true,
+  "hilmi_cameras": {
+    "enable": true,
+    "export": true,
+    "vision_convention": true,
+    "render": true
+  }
+}

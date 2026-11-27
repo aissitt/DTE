@@ -1,0 +1,67 @@
+// Cloud layer on the clouds shell (emission in I/F-consistent units, see
+// earth_atmosphere.h). cloud_r0() turns the opacity map into the cloud reflectance at
+// overhead Sun and cloud_reflectance() into a two-stream conservative slab, so thin
+// cloud brightens toward grazing angles and passes the rest of the light (1 - R)
+// through to the air and surface below. A bump from cloud cover (height_bump.h), so
+// the cloud tops pick up relief shading in low Sun. Sunlight is attenuated
+// along its slant path and cut where the Earth blocks the Sun. Back faces are
+// transparent.
+#include "earth_atmosphere.h"
+#include "height_bump.h"
+
+shader earth_clouds(
+    color opacity_map = color(0.0),
+    vector sun_dir = vector(0, 0, 1),
+    ATMO_PARAMS,
+    CLOUD_PARAMS,
+    normal Normal = N,
+    float sky_gain = 1.0,
+    BUMP_PARAMS,
+    output closure color BSDF = transparent()
+)
+{
+    if (backfacing()) {
+        BSDF = transparent();
+        return;
+    }
+    float cover = clamp((opacity_map[0] + opacity_map[1] + opacity_map[2]) / 3.0, 0.0, 1.0);
+    float r0 = cloud_r0(cover, cover_floor, cover_gamma, cloud_gain, r_max);
+    if (r0 <= 1e-4) {
+        BSDF = transparent();
+        return;
+    }
+
+    vector V = normalize(I);
+    vector L = normalize(sun_dir);
+    point p = transform("object", P);
+    float h_shell = length(p) - ground_radius(p, r_eq, r_pol);
+    float a_s = r_eq + h_shell, b_s = r_pol + h_shell;
+    vector n_obj = normalize(vector(p[0] / (a_s * a_s), p[1] / (a_s * a_s), p[2] / (b_s * b_s)));
+    normal Nw = normalize(transform("object", "common", n_obj));
+    float mu_s = dot(Nw, L);
+    float mu_v = max(dot(Nw, V), 0.02);
+    normal Nb = normalize(Normal);
+    if (bump_height != 0.0)
+        Nb = normalize(transform("object", "common",
+                                 height_bump(p, n_obj, bump_e, bump_w, bump_n, bump_s, bump_height, bump_du, bump_dv, bump_v, bump_k)));
+    if (dot(Nb, Nw) < 0.0)
+        Nb = -Nb;
+    float mu_b = mu_s + (dot(Nb, L) - mu_s) * smoothstep(-0.05, 0.1, mu_s);
+
+    vector Ls = normalize(transform("common", "object", L));
+    float kpu = km_per_unit;
+    color bm_ext = aerosol_extinction(aod_550, h_m, angstrom);
+    int blocked;
+    color od = sun_depth(p, Ls, r_eq, r_pol, kpu, beta_r, h_r, bm_ext, h_m, beta_o3, blocked);
+    color T_sun = blocked ? color(0.0) : exp(-od);
+
+    float R = 0.5 * (cloud_reflectance(r0, mu_v) + cloud_reflectance(r0, mu_s));
+
+    float h_km = (length(p) - ground_radius(p, r_eq, r_pol)) * kpu;
+    color tau_vert = beta_r * h_r * exp(-h_km / h_r) + bm_ext * h_m * exp(-h_km / h_m);
+    float mu_sky = max(mu_s + 0.1, 0.0) / 1.1;
+    color E = sun_irradiance * T_sun * max(mu_b + 0.03, 0.0) / 1.03
+            + sky_gain * sun_irradiance * mu_sky * 0.5 * (color(1.0) - exp(-tau_vert / max(mu_sky, 0.05))) * T_sun;
+
+    BSDF = (R / M_PI * E) * emission() + (1.0 - R) * transparent();
+}

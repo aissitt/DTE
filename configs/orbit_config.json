@@ -1,0 +1,24 @@
+{
+  "orbit_radius_km": 7090.0,
+  "start_time": "2025-02-08 08:46:03",
+  "orbit_inclination": 0.0,
+  "RSO_name": "Jason-1",
+  "chaser_name": "Chaser Cam",
+  "inspection_orbit": "NMC",
+  "rso_attitude_mode": "lvlh",
+  "rso_cam_fixed": true,
+  "rso_spin_angle_deg": 0.0,
+  "rso_spin_rate_deg_min": 0.0,
+  "rso_tumble_rate_x_deg_min": 0.0,
+  "rso_tumble_rate_y_deg_min": 0.0,
+  "rso_tumble_rate_z_deg_min": 0.0,
+  "delta_x": 64.8,
+  "z0": 0,
+  "orbit_multiplier": 1
+  ,
+  "mode": "single",
+  "multi_orbit_radius_km": [
+    718
+  ],
+  "vbar_long_span": true
+}

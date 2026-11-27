@@ -1,0 +1,4 @@
+robustness/dist1.5x/Sentinel-6_LEO_NMC_dx70.20_lvlh_ecl_brdf
+robustness/dist2x/Sentinel-6_LEO_NMC_dx93.60_lvlh_ecl_brdf
+robustness/t+3mo/Sentinel-6_LEO_NMC_dx46.80_lvlh_ecl_brdf
+robustness/t+6mo/Sentinel-6_LEO_NMC_dx46.80_lvlh_ecl_brdf

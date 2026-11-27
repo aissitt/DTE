@@ -1,0 +1,37 @@
+{
+  "FF0000": {
+    "name": "Antenna",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Solar_L",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Solar_R",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Thruster",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  }
+}

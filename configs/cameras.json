@@ -1,0 +1,99 @@
+{
+  "notes": "Camera presets, like CAD/Sat_Dimensions.json but for sensors. Pick one in a run config with \"camera_preset\": \"<name>\". 'mode' is a hint for which pipeline it's meant for (sda = ephemeris_mode/EPHEMERIS_CSV, inspection = animation_core).",
+  "HyperScape100": {
+    "description": "Simera Sense HyperScape100 hyperspectral pushbroom (SDA framing use)",
+    "mode": "sda",
+    "detector": "ams/CMOSIS CMV12000",
+    "resolution_x": 4096,
+    "resolution_y": 3072,
+    "pixel_pitch_um": 5.5,
+    "focal_length_mm": 580.0,
+    "f_number": 6.1,
+    "aperture_mm": 95.0,
+    "ffov_across_deg": 2.22,
+    "ffov_along_deg": 1.665,
+    "arcsec_per_px": 1.96,
+    "bit_depth": 12,
+    "spectral_range_nm": [
+      460,
+      860
+    ],
+    "spectral_bands": 32,
+    "pushbroom": true,
+    "exposure_s": 0.1,
+    "streak": {
+      "notes": "Motion-blur the inertial star/Earth field by the camera slew during exposure_s while the tracked target stays sharp. Length is computed per frame from the line-of-sight rate (slew * exposure_s); needs a multi-row sequence. Set enabled false for clean point-source frames.",
+      "enabled": true,
+      "min_px": 2.0
+    },
+    "pointing_error": {
+      "notes": "Imperfect target tracking: the boresight pans at rate_deg_s and reverses at +/-amplitude_deg (attitude-control deadband limit cycle), so the target wanders off the principal point instead of sitting pinned to it. Driven by elapsed mission time, so cadence (frame_step) does not change the wave. Defaults: +/-0.05 deg at 0.002 deg/s = +/-92 px excursion on this sensor, 100 s per full cycle. axis: pan (about the camera's up axis, horizontal), tilt (vertical), or both. While streak is enabled the drift also smears the target itself by rate*exposure_s, on top of the star streak. Off by default; enable per-run or with run_sda_sweep.py --pointing-error.",
+      "enabled": false,
+      "rate_deg_s": 0.002,
+      "amplitude_deg": 0.05,
+      "axis": "pan",
+      "phase_deg": 0.0
+    },
+    "photometry": {
+      "notes": "Radiometric model that turns object magnitude -> pixel DN given exposure_s. zero_point_e_per_s_mag0 is THE key number (e- collected per second from a mag-0 star); the rest are the derived inputs. Values are DERIVED from optics+detector, not measured - replace zero_point with a measured value when available.",
+      "derived": true,
+      "zero_point_e_per_s_mag0": 40800000.0,
+      "full_well_e": 13500,
+      "read_noise_e": 13,
+      "gain_e_per_dn": 3.3,
+      "qe": 0.6,
+      "optical_throughput": 0.51,
+      "aperture_area_cm2": 53.4,
+      "photon_flux_mag0_ph_s_cm2": 2500000.0,
+      "band": "broadband_460_860",
+      "derivation": "ZP = photon_flux_mag0 * aperture_area * qe * optical_throughput = 2.5e6 * 53.4 * 0.60 * 0.51",
+      "render_response_note": "calibration tying the render to the physics: emission_at_ref = render_k_star * exposure_s, sun_energy = render_k_sun * exposure_s. Re-calibrate if the SDA render setup (resolution, psf, scene) changes.",
+      "render_k_star": 3887.75,
+      "render_k_sun": 19011.7
+    },
+    "notes": "Cross-track (4096 cols, fx) is fixed by detector+lens. Along-track rows/fy are scan/motion-dependent (resolution_y=3072 is a placeholder, the detector's spectral rows) and not guaranteed square once it's a real scan, pending the real line count + rates + exposure. Detector pixels are square (5.5um), so the framing render is square.",
+    "source": "Simera Sense HyperScape100 datasheet (Rev2 2019) + product page; CMV12000 detector inferred"
+  },
+  "inspection_default": {
+    "description": "Generic close-inspection chaser (640x640 pinhole)",
+    "mode": "inspection",
+    "resolution_x": 640,
+    "resolution_y": 640,
+    "lens_mm": 50.0,
+    "sensor_width_mm": 36.0,
+    "bit_depth": 8,
+    "pointing_error": {
+      "notes": "Same imperfect-tracking model as the HyperScape100 block (see camera_utils.PointingError): the boresight pans at rate_deg_s and reverses at +/-amplitude_deg, so the RSO wanders around the principal point. On this 640x640 / 50mm / 36mm-sensor camera 1 px is ~0.064 deg at the principal point, so the default +/-0.05 deg is under a pixel - raise amplitude_deg for a close-inspection camera where the pointing budget matters in pixels. Off by default.",
+      "enabled": false,
+      "rate_deg_s": 0.002,
+      "amplitude_deg": 0.05,
+      "axis": "pan",
+      "phase_deg": 0.0
+    },
+    "source": "DTE default chaser (configs/render_config.json camera block)"
+  },
+  "rpo_close": {
+    "description": "RPO close-inspection chaser for the Basilisk LQR trajectory (Jason-1, 50 m - 20.7 km)",
+    "mode": "inspection",
+    "resolution_x": 4608,
+    "resolution_y": 4608,
+    "pixel_pitch_um": 5.5,
+    "focal_length_mm": 127.348,
+    "ffov_across_deg": 11.3652,
+    "ffov_along_deg": 11.3652,
+    "bit_depth": 8,
+    "sizing": "Jason-1 (8.95 m across the arrays) spans 4145 px at the 50 m closest approach - 90% of the frame - which fixes 10 px at the 20.7 km max range, since one camera locks px(near)/px(far) to the 415:1 range ratio. Downsample 2:1 for the 5 px / 2304 version: same FOV, so it is the same dataset at half the pixels. The 0.35 deg of margin left over caps the pointing bias at +/-0.28 deg; the target can rotate to put its 9.33 m diagonal across the frame and +/-0.5 deg would clip it.",
+    "source": "sized for CSV/davis_basilisk_lqr.csv; see davis_basilisk/README.txt"
+  },
+  "_probe2304": {
+    "description": "timing probe",
+    "mode": "inspection",
+    "resolution_x": 2304,
+    "resolution_y": 2304,
+    "pixel_pitch_um": 5.5,
+    "focal_length_mm": 63.67406482860981,
+    "ffov_across_deg": 11.365222222222222,
+    "ffov_along_deg": 11.365222222222222,
+    "bit_depth": 8
+  }
+}

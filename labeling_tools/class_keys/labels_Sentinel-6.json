@@ -1,0 +1,135 @@
+{
+  "FF0000": {
+    "name": "Antenna_Altimeter",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF00": {
+    "name": "Antenna_DORIS",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "0000FF": {
+    "name": "Antenna_GNSS_Aft",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "body",
+    "on_body": true
+  },
+  "FFFF00": {
+    "name": "Antenna_GNSS_Fore",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "body",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Antenna_GNSS_Top",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "body",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Antenna_LRA",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Antenna_Radiometer",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Antenna_SBand",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Antenna_XBand",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true
+  },
+  "00FF7F": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "9400D3": {
+    "name": "Solar_Left",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FFD700": {
+    "name": "Solar_Right",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "DC143C": {
+    "name": "Startracker_1",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "20B2AA": {
+    "name": "Startracker_2",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "8A2BE2": {
+    "name": "Startracker_3",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "7FFF00": {
+    "name": "Thruster_1",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "FF7F50": {
+    "name": "Thruster_2",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "00CED1": {
+    "name": "Thruster_3",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "808000": {
+    "name": "Thruster_4",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  }
+}

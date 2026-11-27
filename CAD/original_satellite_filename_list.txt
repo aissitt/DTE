@@ -1,0 +1,21 @@
+Jason-1.glb
+Clementine.glb
+sat_setup_Clementine.blend
+Tracking and Data Relay Satellites (TDRS) (B).glb
+Quick Scatterometer (QuikSCAT).glb
+Ocean Surface Topography Mission (OSTM Jason-2).glb
+Landsat 8.glb
+Landsat 4 and 5.glb
+Jason Continuity of Service (Sentinel-6).glb
+Ice, Clouds, and Land Elevation Satellite-2 (ICESat-2) (B).glb
+Ice, Clouds, and Land Elevation Satellite (ICESat) (B).glb
+Gravity Recovery and Climate Experiment (GRACE) (B).glb
+Firefly.glb
+Earth Observing-1 (EO-1).glb
+CubeSat - 2 RU Generic.glb
+Cloud-Aerosol Lidar and Infrared Pathfinder Satellite (CALIPSO).glb
+CloudSat (B).glb
+CloudSat (C).glb
+CloudSat (A).glb
+Active Cavity Irradiance Monitor Satellite (AcrimSAT) (B).glb
+original_satellite_filename_list.txt

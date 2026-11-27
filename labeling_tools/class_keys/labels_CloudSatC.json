@@ -1,0 +1,89 @@
+{
+  "FF0000": {
+    "name": "Antenna_CPR_Main",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true,
+    "fused_group": "Antenna"
+  },
+  "00FF00": {
+    "name": "Antenna_CPR_Secondary",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true,
+    "fused_group": "Antenna"
+  },
+  "0000FF": {
+    "name": "Antenna_TTC",
+    "supercategory": "component",
+    "kind": "antenna",
+    "class": "antenna",
+    "on_body": true,
+    "fused_group": "Antenna"
+  },
+  "FFFF00": {
+    "name": "Body",
+    "supercategory": "component",
+    "kind": "body",
+    "class": "body",
+    "on_body": true
+  },
+  "00FFFF": {
+    "name": "Solar_NegY",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FF00FF": {
+    "name": "Solar_PosY",
+    "supercategory": "component",
+    "kind": "solar",
+    "class": "solar",
+    "on_body": true
+  },
+  "FFA500": {
+    "name": "Startracker_1",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "1E90FF": {
+    "name": "Startracker_2",
+    "supercategory": "component",
+    "kind": "startracker",
+    "class": "startracker",
+    "on_body": true
+  },
+  "FF69B4": {
+    "name": "Thruster_1",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "00FF7F": {
+    "name": "Thruster_2",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "9400D3": {
+    "name": "Thruster_3",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  },
+  "FFD700": {
+    "name": "Thruster_4",
+    "supercategory": "component",
+    "kind": "thruster",
+    "class": "thruster",
+    "on_body": true
+  }
+}

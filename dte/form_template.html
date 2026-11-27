@@ -1,0 +1,496 @@
+<title>DTE Config Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: a long schema-driven form on the left, a sticky readout (LVLH plot, derived numbers, checks, overlay) on the right; one column on phones. */
+:root {
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --ink: #15212c;
+  --muted: #5a6977;
+  --line: #d3dae1;
+  --field: #f7f9fb;
+  --accent: #1d5fa8;
+  --accent-ink: #ffffff;
+  --umbra: #9aa6b2;
+  --rso: #c0392b;
+  --ok: #2f7d4f;
+  --warn: #a8690f;
+  --err: #b4332a;
+  --info: #5a6977;
+  --display: "Saira Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --panel: #151d25; --ink: #e2e8ee; --muted: #8d9cab; --line: #273441; --field: #101820;
+    --accent: #6ca8e8; --accent-ink: #0b1117; --umbra: #56636f; --rso: #e0705f; --ok: #5fb884; --warn: #e0a64a;
+    --err: #ec7a6e; --info: #8d9cab; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --panel: #151d25; --ink: #e2e8ee; --muted: #8d9cab; --line: #273441; --field: #101820;
+  --accent: #6ca8e8; --accent-ink: #0b1117; --umbra: #56636f; --rso: #e0705f; --ok: #5fb884; --warn: #e0a64a;
+  --err: #ec7a6e; --info: #8d9cab; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45; margin: 0; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 28px; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); max-width: 70ch; margin: 2px 0 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .btn { font: 500 13px var(--body); border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggle { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+details.group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+details.group > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; justify-content: space-between;
+  align-items: baseline; gap: 12px; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary h2 { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: 0.02em; margin: 0; }
+details.group > summary .count { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+details.group[open] > summary { border-bottom: 1px solid var(--line); }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 16px; padding: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-weight: 500; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.field .key { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.field .help { color: var(--muted); font-size: 12px; }
+.field.changed label > span:first-child::after { content: " \2022"; color: var(--accent); }
+.field.bad input, .field.bad textarea { border-color: var(--err); }
+.field .err { color: var(--err); font-size: 12px; }
+.inrow { display: flex; align-items: center; gap: 6px; }
+.unit { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+input[type=number], input[type=text], select, textarea { width: 100%; min-width: 0; font: 13px var(--mono); color: var(--ink);
+  background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; }
+textarea { min-height: 70px; resize: vertical; }
+.checks-inline { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.checks-inline label, .bool { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.subhead { grid-column: 1 / -1; font-family: var(--display); font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 2px; }
+.subhead:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+aside.readout { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 960px) { aside.readout { position: static; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 8px; }
+canvas { width: 100%; height: auto; aspect-ratio: 16 / 10; display: block; max-width: 100%; }
+.plotcap { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-family: var(--mono); gap: 8px; flex-wrap: wrap; }
+dl.nums { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; }
+dl.nums dt { color: var(--muted); }
+dl.nums dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+ul.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.pill { font: 600 10px var(--mono); letter-spacing: 0.06em; border-radius: 4px; padding: 2px 6px; border: 1px solid currentColor; }
+.pill.ERROR { color: var(--err); } .pill.WARN { color: var(--warn); } .pill.INFO { color: var(--info); } .pill.OK { color: var(--ok); }
+pre.out { margin: 0; max-height: 300px; overflow: auto; background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px; font: 12px/1.5 var(--mono); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.note { color: var(--muted); font-size: 12px; }
+.status { color: var(--ok); font-size: 12px; min-height: 1em; }
+.status.bad { color: var(--err); }
+@media (prefers-reduced-motion: no-preference) { details.group > summary { transition: background 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>DTE Config Builder</h1>
+      <p class="sub">Edit a run against the repo's shipped config. The overlay on the right holds only what you changed; save it as <code>config.json</code> and run <code>dte check</code> on it before rendering.</p>
+    </div>
+    <div class="toolbar">
+      <label class="toggle" for="adv"><input type="checkbox" id="adv"> Advanced settings</label>
+      <button type="button" id="reset">Shipped defaults</button>
+      <button type="button" id="example">Example run</button>
+    </div>
+  </header>
+  <div class="grid">
+    <form class="form" id="form" autocomplete="off"></form>
+    <aside class="readout">
+      <section class="card">
+        <h3>Chaser trajectory, LVLH</h3>
+        <canvas id="plot" width="880" height="550" aria-label="Chaser path around the target in the LVLH frame"></canvas>
+        <div class="plotcap"><span id="cap-l"></span><span>along-track right, zenith up</span></div>
+      </section>
+      <section class="card">
+        <h3>Run</h3>
+        <dl class="nums" id="nums"></dl>
+      </section>
+      <section class="card">
+        <h3>Checks</h3>
+        <ul class="checks" id="checks"></ul>
+      </section>
+      <section class="card">
+        <div class="row"><h3>Overlay config.json</h3><button type="button" class="primary" id="copy">Copy</button></div>
+        <pre class="out" id="out"></pre>
+        <div class="status" id="copy-status" role="status"></div>
+        <details>
+          <summary class="note">Load an existing overlay</summary>
+          <div class="field" style="margin-top:8px">
+            <textarea id="paste" placeholder='{"RSO_name": "Clementine", "delta_x": 29.2}'></textarea>
+            <div class="row"><span class="status" id="paste-status" role="status"></span><button type="button" id="apply">Apply</button></div>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+const DATA = /*DTE_DATA*/null;
+(function () {
+  const S = DATA.schema, BASE = DATA.base, MU = 398600.4418, RE = 6371.0, FILL = 0.9, CLIP = 1.25;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+  function deep(a, b) { const o = clone(a); for (const k in b) o[k] = isObj(b[k]) && isObj(o[k]) ? deep(o[k], b[k]) : clone(b[k]); return o; }
+  function diff(cur, base) {
+    const o = {};
+    for (const k in cur) {
+      if (isObj(cur[k]) && isObj(base[k])) { const d = diff(cur[k], base[k]); if (Object.keys(d).length) o[k] = d; }
+      else if (JSON.stringify(cur[k]) !== JSON.stringify(base[k])) o[k] = clone(cur[k]);
+    }
+    return o;
+  }
+  const resolve = (p) => (p && p.$ref ? S.$defs[p.$ref.split("/").pop()] : p);
+  let cfg = deep(BASE, DATA.example);
+  const getp = (path) => path.reduce((o, k) => (o == null ? undefined : o[k]), cfg);
+  const basep = (path) => path.reduce((o, k) => (o == null ? undefined : o[k]), BASE);
+  function setp(path, v) {
+    let o = cfg;
+    for (const k of path.slice(0, -1)) { if (!isObj(o[k])) o[k] = {}; o = o[k]; }
+    o[path[path.length - 1]] = v;
+  }
+  const form = document.getElementById("form");
+  const controls = [];
+
+  function choices(p) {
+    const src = (p["x-dte-choices-from"] || [])[0] || "";
+    if (src.startsWith("CAD")) return DATA.cad;
+    if (src.startsWith("configs/cameras.json")) return DATA.presets;
+    return null;
+  }
+  function typeOf(p) { return Array.isArray(p.type) ? p.type.filter((t) => t !== "null")[0] : p.type; }
+  const nullable = (p) => Array.isArray(p.type) && p.type.includes("null");
+
+  function field(path, p, top) {
+    p = resolve(p);
+    const id = "f-" + path.join("-");
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const t = typeOf(p);
+    const title = p.title || path[path.length - 1];
+    const lab = document.createElement("label");
+    lab.htmlFor = id;
+    lab.innerHTML = `<span></span><span class="key"></span>`;
+    lab.children[0].textContent = title;
+    lab.children[1].textContent = path.join(".");
+    let input, read, write;
+    const opts = p.enum || choices(p);
+    if (t === "boolean") {
+      input = document.createElement("input"); input.type = "checkbox"; input.id = id;
+      const b = document.createElement("label"); b.className = "bool"; b.htmlFor = id;
+      b.append(input, document.createTextNode(title));
+      lab.children[0].textContent = "";
+      wrap.append(lab, b);
+      read = () => input.checked; write = (v) => { input.checked = !!v; };
+    } else if (t === "array" && p.items && p.items.enum) {
+      input = document.createElement("div"); input.className = "checks-inline"; input.id = id;
+      for (const v of p.items.enum) {
+        const l = document.createElement("label"); const c = document.createElement("input");
+        c.type = "checkbox"; c.value = v; c.id = id + "-" + v; l.htmlFor = c.id; l.append(c, document.createTextNode(v)); input.append(l);
+      }
+      wrap.append(lab, input);
+      read = () => [...input.querySelectorAll("input")].filter((c) => c.checked).map((c) => c.value);
+      write = (v) => input.querySelectorAll("input").forEach((c) => { c.checked = (v || []).includes(c.value); });
+    } else if (opts && (t === "string" || !t)) {
+      input = document.createElement("select"); input.id = id;
+      for (const v of opts) { const o = document.createElement("option"); o.value = v; o.textContent = v === "" ? "(unset)" : v; input.append(o); }
+      wrap.append(lab, input);
+      read = () => input.value;
+      write = (v) => { if (v != null && ![...input.options].some((o) => o.value === String(v))) { const o = document.createElement("option"); o.value = o.textContent = v; input.append(o); } input.value = v == null ? "" : v; };
+    } else if (t === "number" || t === "integer") {
+      input = document.createElement("input"); input.type = "number"; input.id = id; input.step = "any";
+      const row = document.createElement("div"); row.className = "inrow"; row.append(input);
+      if (p["x-dte-units"]) { const u = document.createElement("span"); u.className = "unit"; u.textContent = p["x-dte-units"]; row.append(u); }
+      wrap.append(lab, row);
+      read = () => {
+        if (input.value.trim() === "") { if (nullable(p)) return null; throw new Error("Enter a number."); }
+        const v = Number(input.value);
+        if (!Number.isFinite(v)) throw new Error("Enter a number.");
+        if (t === "integer" && !Number.isInteger(v)) throw new Error("Enter a whole number.");
+        if (p.minimum != null && v < p.minimum) throw new Error(`Must be at least ${p.minimum}.`);
+        if (p.maximum != null && v > p.maximum) throw new Error(`Must be at most ${+p.maximum.toFixed(4)}.`);
+        if (p.exclusiveMinimum != null && v <= p.exclusiveMinimum) throw new Error(`Must be above ${p.exclusiveMinimum}.`);
+        return v;
+      };
+      write = (v) => { input.value = v == null ? "" : v; };
+    } else if (t === "array" && p.items && (p.items.type === "number" || p.items.type === "string")) {
+      input = document.createElement("input"); input.type = "text"; input.id = id;
+      wrap.append(lab, input);
+      const num = p.items.type === "number";
+      read = () => input.value.split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
+        if (!num) return s; const v = Number(s); if (!Number.isFinite(v)) throw new Error(`"${s}" is not a number.`); return v; });
+      write = (v) => { input.value = (v || []).join(", "); };
+    } else if (t === "string" && !opts) {
+      input = document.createElement("input"); input.type = "text"; input.id = id;
+      wrap.append(lab, input);
+      read = () => { if (p.pattern && input.value && !new RegExp(p.pattern).test(input.value)) throw new Error("Use YYYY-MM-DD HH:MM:SS."); return input.value; };
+      write = (v) => { input.value = v == null ? "" : v; };
+    } else {
+      input = document.createElement("textarea"); input.id = id; wrap.classList.add("wide");
+      wrap.append(lab, input);
+      read = () => (input.value.trim() === "" ? undefined : JSON.parse(input.value));
+      write = (v) => { input.value = v === undefined ? "" : JSON.stringify(v, null, 1); };
+    }
+    if (p.description) { const h = document.createElement("div"); h.className = "help"; h.textContent = p.description; wrap.append(h); }
+    const err = document.createElement("div"); err.className = "err"; err.hidden = true; wrap.append(err);
+    const c = { path, p, wrap, read, write, err, top };
+    controls.push(c);
+    const on = () => {
+      try { const v = read(); if (v !== undefined) setp(path, v); err.hidden = true; wrap.classList.remove("bad"); }
+      catch (e) { err.textContent = e instanceof SyntaxError ? "Not valid JSON." : e.message; err.hidden = false; wrap.classList.add("bad"); }
+      update();
+    };
+    wrap.addEventListener("input", on); wrap.addEventListener("change", on);
+    return wrap;
+  }
+
+  function build() {
+    const groups = {};
+    for (const g of S["x-dte-groups"]) groups[g] = [];
+    for (const [k, p0] of Object.entries(S.properties)) {
+      const p = resolve(p0);
+      const g = p0["x-dte-group"] || p["x-dte-group"];
+      if (k === "configs" || !groups[g]) continue;
+      groups[g].push([k, p0, p]);
+    }
+    for (const g of S["x-dte-groups"]) {
+      const d = document.createElement("details"); d.className = "group"; d.open = true; d.dataset.group = g;
+      d.innerHTML = `<summary><h2></h2><span class="count"></span></summary><div class="fields"></div>`;
+      d.querySelector("h2").textContent = g;
+      const box = d.querySelector(".fields");
+      for (const [k, p0, p] of groups[g]) {
+        if (typeOf(p) === "object" && p.properties) {
+          const nested = (prefix, props, label, adv, showIf) => {
+            const h = document.createElement("div"); h.className = "subhead"; h.textContent = label;
+            h.dataset.adv = adv ? "1" : ""; h.dataset.show = showIf ? JSON.stringify(showIf) : "";
+            box.append(h);
+            for (const [kk, pp0] of Object.entries(props)) {
+              const pp = resolve(pp0);
+              if (typeOf(pp) === "object" && pp.properties) { nested([...prefix, kk], pp.properties, pp.title || kk, adv || pp["x-dte-advanced"], showIf); continue; }
+              const f = field([...prefix, kk], pp0, k);
+              f.dataset.adv = adv || pp["x-dte-advanced"] ? "1" : ""; f.dataset.show = showIf ? JSON.stringify(showIf) : "";
+              box.append(f);
+            }
+          };
+          nested([k], p.properties, p.title || k, p["x-dte-advanced"], p["x-dte-show-if"] || p0["x-dte-show-if"]);
+        } else {
+          const f = field([k], p0, k);
+          f.dataset.adv = p["x-dte-advanced"] || p0["x-dte-advanced"] ? "1" : "";
+          const si = p0["x-dte-show-if"] || p["x-dte-show-if"];
+          f.dataset.show = si ? JSON.stringify(si) : "";
+          box.append(f);
+        }
+      }
+      form.append(d);
+    }
+  }
+
+  function syncInputs() {
+    for (const c of controls) { c.write(getp(c.path)); c.err.hidden = true; c.wrap.classList.remove("bad"); }
+  }
+
+  const adv = document.getElementById("adv");
+  try { adv.checked = localStorage.getItem("dte-adv") === "1"; } catch (e) {}
+  function visibility() {
+    const showAdv = adv.checked;
+    form.querySelectorAll("[data-adv]").forEach((el) => {
+      let vis = showAdv || el.dataset.adv !== "1";
+      if (vis && el.dataset.show) {
+        const cond = JSON.parse(el.dataset.show);
+        vis = Object.entries(cond).every(([k, want]) =>
+          (Array.isArray(want) ? want : [want]).map((w) => String(w).toLowerCase()).includes(String(cfg[k]).toLowerCase()));
+      }
+      el.hidden = !vis;
+    });
+    form.querySelectorAll("details.group").forEach((d) => {
+      const all = d.querySelectorAll(".field"), shown = d.querySelectorAll(".field:not([hidden])");
+      d.hidden = shown.length === 0;
+      d.querySelector(".count").textContent = `${shown.length} setting${shown.length === 1 ? "" : "s"}`;
+      if (!all.length) d.hidden = true;
+    });
+    for (const c of controls) c.wrap.classList.toggle("changed", JSON.stringify(getp(c.path)) !== JSON.stringify(basep(c.path)));
+  }
+
+  function cw(t, x0, y0, z0, x0d, y0d, z0d, w) {
+    const s = Math.sin(w * t), c = Math.cos(w * t);
+    return [(4 * x0d / w - 6 * z0) * s - 2 * z0d / w * c + (6 * w * z0 - 3 * x0d) * t + (x0 + 2 * z0d / w),
+            y0 * c + (y0d / w) * s,
+            (2 * x0d / w - 3 * z0) * c + z0d / w * s + (4 * z0 - 2 * x0d / w)];
+  }
+  function orbitPoint(type, t, w, dx, z0) {
+    const vx = 2 * w * z0;
+    if (type === "COPLANAR") return cw(t, -dx, 0, z0, vx, 0, 0, w);
+    if (type === "VBAR") return cw(t, -dx / 2, 0, z0, vx - w * dx / (6 * Math.PI), 0, 0, w);
+    if (type === "NMC") return cw(t, -dx / 2, 0, z0, vx, 0, w * dx / 4, w);
+    const i = Math.PI / 4; return cw(t, -dx, 0, z0, vx, dx * w * Math.sin(i), -dx * w * Math.sin(i), w);
+  }
+  const satKey = (n) => String(n).toLowerCase().replace(/[^a-z0-9]/g, "");
+  function cam() { const c = cfg.camera || {}; return { lens: +(c.lens_mm ?? 50), sw: +(c.sensor_width_mm ?? 36), rx: +(c.resolution_x ?? 640), ry: +(c.resolution_y ?? c.resolution_x ?? 640), clip: +(c.clip_end_km ?? 100000) }; }
+  function fov(c) { const big = Math.max(c.rx, c.ry); return [2 * Math.atan(c.sw * c.rx / big / 2 / c.lens), 2 * Math.atan(c.sw * c.ry / big / 2 / c.lens)]; }
+  function px(r, d, c) { const ppr = c.lens / (c.sw / Math.max(c.rx, c.ry)); return 2 * Math.tan(Math.asin(Math.min(1, r / d))) * ppr; }
+  function standoff() {
+    const r = DATA.sats[satKey(cfg.RSO_name)], [hf, vf] = fov(cam());
+    return r ? Math.ceil(10 * r / Math.sin(FILL * Math.min(hf, vf) / 2)) / 10 : null;
+  }
+  function rig() {
+    const h = cfg.hilmi_cameras || {}, d = standoff();
+    const v = h.vbar_offset_m != null ? +h.vbar_offset_m : d ?? 5.5, b = h.hbar_offset_m != null ? +h.hbar_offset_m : d ?? 4.5;
+    const r = [["vbar_fwd", [v, 0, 0]], ["vbar_aft", [-v, 0, 0]], ["hbar_pos", [0, b, 0]], ["hbar_neg", [0, -b, 0]]];
+    if (h.rbar_offset_m) r.push(["rbar_nadir", [0, 0, +h.rbar_offset_m]], ["rbar_zenith", [0, 0, -h.rbar_offset_m]]);
+    (Array.isArray(h.extra) ? h.extra : []).forEach((e, i) => { if (e && Array.isArray(e.pos_m)) r.push([e.slug || `extra${i + 1}`, e.pos_m.map(Number)]); });
+    return r;
+  }
+  const push = (p, r) => p.map((x) => (Math.abs(x) > 1e-9 ? x + Math.sign(x) * r : 0));
+  const norm = (p) => Math.hypot(...p);
+
+  function derive() {
+    const out = { checks: [] }, chk = (level, msg) => out.checks.push([level, msg]);
+    const R = +cfg.orbit_radius_km, pattern = cfg.inspection_orbit, c = cam(), [hf, vf] = fov(c);
+    out.fov = [hf, vf];
+    const inspection = ["COPLANAR", "VBAR", "NMC", "CORKSCREW"].includes(pattern);
+    const mode = String(cfg.rso_attitude_mode || "lvlh").toLowerCase();
+    if (!(R > RE)) chk("ERROR", R > 0 ? `Orbit radius ${R} km is inside the Earth. It is measured from the Earth's centre; a ${R} km altitude is ${RE + R} km.` : "Set the orbit radius.");
+    if (Math.abs(+cfg.orbit_inclination) > Math.PI) chk("ERROR", `Inclination ${cfg.orbit_inclination} is in radians: ${cfg.orbit_inclination} deg is ${(cfg.orbit_inclination * Math.PI / 180).toFixed(4)} rad.`);
+    if (cfg.rso_cam_fixed && mode !== "lvlh") chk("WARN", `"Lock target to LVLH" is on, so the ${mode} attitude is ignored and the target does not move.`);
+    const rates = { tumble: ["rso_tumble_rate_x_deg_min", "rso_tumble_rate_y_deg_min", "rso_tumble_rate_z_deg_min"], yaw_only: ["rso_yaw_rate_deg_min"], spin: ["rso_spin_rate_deg_min", "rso_spin_angle_deg"] };
+    if (!cfg.rso_cam_fixed && rates[mode] && rates[mode].every((k) => !+cfg[k])) chk("WARN", `Attitude is ${mode} but its rates are zero, so the target does not rotate.`);
+    if (cfg.use_brdf && (!cfg.use_gpu || String(cfg.compute_backend || "").toUpperCase() !== "OPTIX")) chk("WARN", "The physics-grounded shaders will render on the CPU: much slower, and CPU OSL texture lookups are wrong near the poles and at grazing views. Use OPTIX.");
+    if (R > RE && cfg.enable_earth !== false) { const limb = Math.sqrt(R * R - RE * RE); if (c.clip < 1.05 * limb) chk("WARN", `Far clip ${c.clip} km stops short of the Earth's limb at ${limb.toFixed(0)} km; the Earth disk is cut off.`); }
+    const name = cfg.RSO_name, sat = DATA.sats[satKey(name)];
+    if (!DATA.cad.includes(name)) chk("ERROR", `No CAD model named "${name}".`);
+    const lab = (cfg.labeling || {}).dte || {};
+    if (lab.enable && lab.use_segmented_glb !== false && !DATA.segmented.includes(name)) chk("WARN", `Labels are on but there is no segmented model for ${name}; masks will have no components.`);
+    if (lab.enable && (!lab.labels_json || lab.labels_json === "auto") && !DATA.labels.includes(name)) chk("WARN", `Labels are on but there is no label map for ${name}.`);
+    if (!sat) chk(pattern === "EPHEMERIS_CSV" && !cfg.target_size_m ? "ERROR" : "WARN", `${name} is not in the satellite catalog, so its size is unknown${pattern === "EPHEMERIS_CSV" ? "; set target_size_m" : ""}.`);
+    if (pattern === "EPHEMERIS_CSV" && !cfg.ephemeris_csv) chk("ERROR", "Set the mission CSV path.");
+    out.inspection = inspection && R > RE;
+    if (!out.inspection) return out;
+    const w = Math.sqrt(MU / R ** 3), period = 2 * Math.PI / w;
+    const dur = pattern === "VBAR" && cfg.vbar_long_span !== false ? 2 * period : (+cfg.orbit_multiplier || 1) * period;
+    const frames = +cfg.frames === -1 || cfg.frames == null ? Math.max(1, Math.round(+cfg.framerate * dur)) : Math.max(1, +cfg.frames);
+    const n = Math.min(frames, 4000), pts = [];
+    for (let i = 0; i < n; i++) { const t = (i / n) * dur; pts.push(orbitPoint(pattern, t, w, +cfg.delta_x, +cfg.z0 || 0)); }
+    const rng = pts.map(norm), near = Math.min(...rng), far = Math.max(...rng);
+    Object.assign(out, { period, dur, frames, pts, near, far });
+    const cams = (cfg.render_chaser !== false ? 1 : 0), h = cfg.hilmi_cameras || {}, rg = rig();
+    const nh = h.enable && h.render !== false ? rg.length : 0;
+    out.cams = cams + nh;
+    if (sat) {
+      const r = sat, half = Math.min(hf, vf) / 2, need = r / Math.sin(FILL * half), ov = (d) => Math.asin(Math.min(1, r / d)) / half;
+      out.r = r; out.px = [px(r, far, c), px(r, near, c)]; out.need = need;
+      const dxFit = Math.ceil(+cfg.delta_x * need / near);
+      if (cams) {
+        if (near <= r) chk("WARN", `The chaser passes ${near.toFixed(1)} m from the target's centre, inside its ${r.toFixed(1)} m bounding sphere. delta_x about ${dxFit} fills 90% of the frame at closest approach.`);
+        else if (ov(near) > CLIP) chk("WARN", `At closest approach (${near.toFixed(1)} m) the target is cut off by the frame edge. delta_x about ${dxFit} fits it.`);
+        else if (ov(near) > 1) chk("INFO", `At closest approach (${near.toFixed(1)} m) the target can touch the frame edge in some orientations.`);
+      }
+      if (nh) {
+        out.rig = rg.map(([s, p]) => [s, p, norm(push(p, r))]);
+        const tight = out.rig.filter(([, , d]) => ov(d) > CLIP).map(([s, , d]) => `${s} ${d.toFixed(1)} m`);
+        if (tight.length) chk("WARN", `The target is cut off in monitoring cameras ${tight.join(", ")}. An offset of ${(need - r).toFixed(1)} m beyond the bounding sphere fits it.`);
+      }
+    }
+    return out;
+  }
+
+  const plot = document.getElementById("plot"), ctx = plot.getContext("2d");
+  function draw(d) {
+    const css = getComputedStyle(document.documentElement), col = (v) => css.getPropertyValue(v).trim();
+    const W = plot.width, H = plot.height; ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = col("--muted"); ctx.font = `22px ${col("--mono")}`;
+    if (!d.inspection) { ctx.fillText(cfg.inspection_orbit === "TURNTABLE" ? "Turntable: views on spherical shells" : cfg.inspection_orbit === "EPHEMERIS_CSV" ? "Trajectory comes from the mission CSV" : "No trajectory", 24, H / 2); return; }
+    const xs = d.pts.map((p) => p[0]), zs = d.pts.map((p) => -p[2]), r = d.r || 0;
+    const rp = (d.rig || []).filter(([, p]) => Math.abs(p[1]) < 1e-9).map(([, p, ]) => push(p, r));
+    const allx = [...xs, -r, r, ...rp.map((p) => p[0])], allz = [...zs, -r, r, ...rp.map((p) => -p[2])];
+    let x0 = Math.min(...allx), x1 = Math.max(...allx), z0 = Math.min(...allz), z1 = Math.max(...allz);
+    const pad = 0.08 * Math.max(x1 - x0, z1 - z0, 1); x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+    const m = 36, s = Math.min((W - 2 * m) / (x1 - x0), (H - 2 * m) / (z1 - z0));
+    const ox = (W - s * (x1 - x0)) / 2, oz = (H - s * (z1 - z0)) / 2;
+    const X = (x) => ox + (x - x0) * s, Z = (z) => H - (oz + (z - z0) * s);
+    ctx.strokeStyle = col("--line"); ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(X(x0), Z(0)); ctx.lineTo(X(x1), Z(0)); ctx.moveTo(X(0), Z(z0)); ctx.lineTo(X(0), Z(z1)); ctx.stroke();
+    if (r) { ctx.fillStyle = col("--rso"); ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(X(0), Z(0), r * s, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = col("--accent"); ctx.lineWidth = 3; ctx.beginPath();
+    xs.forEach((x, i) => (i ? ctx.lineTo(X(x), Z(zs[i])) : ctx.moveTo(X(x), Z(zs[i])))); ctx.stroke();
+    ctx.fillStyle = col("--accent"); ctx.beginPath(); ctx.arc(X(xs[0]), Z(zs[0]), 7, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = col("--ink"); for (const p of rp) ctx.fillRect(X(p[0]) - 7, Z(-p[2]) - 7, 14, 14);
+    ctx.fillStyle = col("--rso"); ctx.beginPath(); ctx.arc(X(0), Z(0), 4, 0, 2 * Math.PI); ctx.fill();
+    const step = niceStep((x1 - x0) / 5); ctx.fillStyle = col("--muted"); ctx.font = `18px ${col("--mono")}`; ctx.textAlign = "center";
+    for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) ctx.fillText(`${+v.toFixed(3)}`, X(v), H - 8);
+    ctx.textAlign = "left";
+  }
+  function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+
+  const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }) : "-");
+  function update() {
+    visibility();
+    const d = derive();
+    document.getElementById("cap-l").textContent = d.inspection ? `${cfg.RSO_name}  ${cfg.inspection_orbit}  delta_x ${cfg.delta_x} m` : `${cfg.RSO_name}  ${cfg.inspection_orbit}`;
+    const rows = [["Field of view", `${fmt(d.fov[0] * 180 / Math.PI, 2)} x ${fmt(d.fov[1] * 180 / Math.PI, 2)} deg`]];
+    if (d.inspection) {
+      rows.push(["Orbital period", `${fmt(d.period / 60)} min`], ["Duration", `${fmt(d.dur / 60)} min`],
+        ["Frames", `${d.frames.toLocaleString()} every ${fmt(d.dur / d.frames, 2)} s`],
+        ["Cameras", `${d.cams}, up to ${(d.frames * d.cams).toLocaleString()} images`],
+        ["Chaser range", `${fmt(d.near)} to ${fmt(d.far)} m`]);
+      if (d.r) rows.push(["Target", `${fmt(d.r, 2)} m bounding radius`], ["Target in chaser view", `${fmt(d.px[0], 0)} to ${fmt(d.px[1], 0)} px across`]);
+      if (d.rig) rows.push(["Monitoring cameras", d.rig.map(([s, , dd]) => `${s} ${fmt(dd)} m`).join(", ")]);
+      rows.push(["Eclipse", cfg.filter_eclipse ? "umbra frames skipped; dte preview counts them" : "all frames rendered"]);
+    }
+    document.getElementById("nums").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+    const cells = document.getElementById("nums").children;
+    rows.forEach(([k, v], i) => { cells[2 * i].textContent = k; cells[2 * i + 1].textContent = v; });
+    const ul = document.getElementById("checks"); ul.innerHTML = "";
+    const order = { ERROR: 0, WARN: 1, INFO: 2 };
+    const list = d.checks.sort((a, b) => order[a[0]] - order[b[0]]);
+    if (!list.length) list.push(["OK", "No problems found. dte check also validates file paths and the eclipse."]);
+    for (const [lv, msg] of list) { const li = document.createElement("li"); li.innerHTML = `<span class="pill ${lv}">${lv}</span><span></span>`; li.children[1].textContent = msg; ul.append(li); }
+    document.getElementById("out").textContent = JSON.stringify(diff(cfg, BASE), null, 2);
+    draw(d);
+  }
+
+  build(); syncInputs(); update();
+  adv.addEventListener("change", () => { try { localStorage.setItem("dte-adv", adv.checked ? "1" : "0"); } catch (e) {} update(); });
+  document.getElementById("reset").addEventListener("click", () => { cfg = clone(BASE); syncInputs(); update(); });
+  document.getElementById("example").addEventListener("click", () => { cfg = deep(BASE, DATA.example); syncInputs(); update(); });
+  const status = document.getElementById("copy-status");
+  document.getElementById("copy").addEventListener("click", () => {
+    const text = document.getElementById("out").textContent;
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById("out")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); status.textContent = "Selected; press Ctrl+C to copy."; };
+    try { navigator.clipboard.writeText(text).then(() => { status.textContent = "Copied."; }, fallback); } catch (e) { fallback(); }
+  });
+  document.getElementById("apply").addEventListener("click", () => {
+    const ps = document.getElementById("paste-status");
+    try {
+      const o = JSON.parse(document.getElementById("paste").value);
+      if (!isObj(o)) throw new Error("The overlay must be a JSON object.");
+      delete o.configs; cfg = deep(BASE, o); syncInputs(); update();
+      ps.className = "status"; ps.textContent = `Applied ${Object.keys(o).length} key${Object.keys(o).length === 1 ? "" : "s"}.`;
+    } catch (e) { ps.className = "status bad"; ps.textContent = e instanceof SyntaxError ? "That is not valid JSON." : e.message; }
+  });
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener && mq.addEventListener("change", update);
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

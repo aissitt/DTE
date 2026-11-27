@@ -1,0 +1,23 @@
+// Texture coordinates of the cloud map where the ray from this surface point toward
+// the Sun crosses the cloud layer (plane-parallel offset alt / cos(sun zenith), capped
+// at a 0.05 cosine). Feeds a second cloud-map lookup that shadows the surface.
+#include "earth_atmosphere.h"
+
+shader earth_cloud_shadow_uv(
+    vector sun_dir = vector(0, 0, 1),
+    float km_per_unit = 10.0,
+    float cloud_altitude_km = 10.0,
+    float r_eq = 637.8137,
+    float r_pol = 635.6752,
+    output vector uv = vector(0.0)
+)
+{
+    point p = transform("object", P);
+    vector Ls = normalize(transform("common", "object", sun_dir));
+    float mu = max(dot(normalize(vector(p)), Ls), 0.05);
+    point q = p + Ls * ((cloud_altitude_km / km_per_unit) / mu);
+    float lon = atan2(q[1], q[0]);
+    float k = (r_eq / r_pol) * (r_eq / r_pol);
+    float lat = atan2(q[2] * k, hypot(q[0], q[1]));
+    uv = vector(lon / (2.0 * M_PI) + 0.5, lat / M_PI + 0.5, 0.0);
+}
