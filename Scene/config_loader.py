@@ -106,7 +106,7 @@ def standoff_m(cfg, root):
 
 def fill_derived(cfg, root):
     """Monitoring-camera offsets that a config leaves out (or sets to "auto") are sized to the
-    RSO: the standoff d, so each camera sits d beyond the bounding sphere, as in the curated
+    RSO: the standoff d, so each camera sits d from the RSO centre, as in the curated
     dataset. RSOs outside the catalog keep the rig's fixed defaults. Returns the keys filled."""
     hc = cfg.get("hilmi_cameras")
     if not isinstance(hc, dict):

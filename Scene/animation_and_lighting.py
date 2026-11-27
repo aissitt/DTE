@@ -492,15 +492,15 @@ def run_single_orbit(cfg: dict):
         _hilmi_cfg = cfg.get("hilmi_cameras", {}) if isinstance(cfg, dict) else {}
         _hilmi_enabled = bool(_hilmi_cfg.get("enable", False)) or bool(_hilmi_cfg.get("export", False))
         if _hilmi_enabled:
-            _hilmi_src = bpy.path.abspath("//hilmi_cameras_lvlh.json")
-            if os.path.isfile(_hilmi_src):
-                import shutil
+            _hilmi_payload = bpy.context.scene.get("dte_hilmi_cameras_lvlh")
+            if _hilmi_payload:
                 _hilmi_dst = os.path.join(orbit_folder, "hilmi_cameras_lvlh.json")
                 try:
-                    shutil.copy2(_hilmi_src, _hilmi_dst)
-                    print(f"[HILMI] Copied camera metadata to {_hilmi_dst}")
+                    with open(_hilmi_dst, "w", encoding="utf-8") as _f:
+                        json.dump(json.loads(_hilmi_payload), _f, indent=2)
+                    print(f"[HILMI] Wrote camera metadata to {_hilmi_dst}")
                 except Exception as e:
-                    print(f"[HILMI] WARNING: Failed to copy hilmi_cameras_lvlh.json: {e}")
+                    print(f"[HILMI] WARNING: Failed to write hilmi_cameras_lvlh.json: {e}")
 
     # Close all matplotlib figures to prevent memory leaks (single run)
     plt.close('all')

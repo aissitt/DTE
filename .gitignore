@@ -23,7 +23,6 @@ dte_still/
 Scene/Datasets/
 Scene/megapose_examples/
 Scene/coverage/cache/
-Scene/hilmi_cameras_lvlh.json
 Skyfield/*
 .cache/
 gaia_cache/

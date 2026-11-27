@@ -362,7 +362,6 @@ const DATA = /*DTE_DATA*/null;
     (Array.isArray(h.extra) ? h.extra : []).forEach((e, i) => { if (e && Array.isArray(e.pos_m)) r.push([e.slug || `extra${i + 1}`, e.pos_m.map(Number)]); });
     return r;
   }
-  const push = (p, r) => p.map((x) => (Math.abs(x) > 1e-9 ? x + Math.sign(x) * r : 0));
   const norm = (p) => Math.hypot(...p);
 
   function derive() {
@@ -407,9 +406,9 @@ const DATA = /*DTE_DATA*/null;
         else if (ov(near) > 1) chk("INFO", `At closest approach (${near.toFixed(1)} m) the target can touch the frame edge in some orientations.`);
       }
       if (nh) {
-        out.rig = rg.map(([s, p]) => [s, p, norm(push(p, r))]);
+        out.rig = rg.map(([s, p]) => [s, p, norm(p)]);
         const tight = out.rig.filter(([, , d]) => ov(d) > CLIP).map(([s, , d]) => `${s} ${d.toFixed(1)} m`);
-        if (tight.length) chk("WARN", `The target is cut off in monitoring cameras ${tight.join(", ")}. An offset of ${(need - r).toFixed(1)} m beyond the bounding sphere fits it.`);
+        if (tight.length) chk("WARN", `The target is cut off in monitoring cameras ${tight.join(", ")}. An offset of ${need.toFixed(1)} m fits it.`);
       }
     }
     return out;
@@ -422,7 +421,7 @@ const DATA = /*DTE_DATA*/null;
     ctx.fillStyle = col("--muted"); ctx.font = `22px ${col("--mono")}`;
     if (!d.inspection) { ctx.fillText(cfg.inspection_orbit === "TURNTABLE" ? "Turntable: views on spherical shells" : cfg.inspection_orbit === "EPHEMERIS_CSV" ? "Trajectory comes from the mission CSV" : "No trajectory", 24, H / 2); return; }
     const xs = d.pts.map((p) => p[0]), zs = d.pts.map((p) => -p[2]), r = d.r || 0;
-    const rp = (d.rig || []).filter(([, p]) => Math.abs(p[1]) < 1e-9).map(([, p, ]) => push(p, r));
+    const rp = (d.rig || []).filter(([, p]) => Math.abs(p[1]) < 1e-9).map(([, p, ]) => p);
     const allx = [...xs, -r, r, ...rp.map((p) => p[0])], allz = [...zs, -r, r, ...rp.map((p) => -p[2])];
     let x0 = Math.min(...allx), x1 = Math.max(...allx), z0 = Math.min(...allz), z1 = Math.max(...allz);
     const pad = 0.08 * Math.max(x1 - x0, z1 - z0, 1); x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;

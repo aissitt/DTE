@@ -684,26 +684,10 @@ def hilmi_folders(cfg, kind):
     return [f"hilmi_{c['slug']}_{kind}" for c in hilmi_rig(cfg)]
 
 
-def rso_bbox_radius_m(rso_obj):
-    """Bounding radius of the RSO object's own bound_box in meters (0 if unavailable)."""
-    try:
-        bbox_world = np.array([rso_obj.matrix_world @ mathutils.Vector(corner) for corner in rso_obj.bound_box])
-        bbox_center = np.mean(bbox_world, axis=0)
-        return float(np.max(np.linalg.norm(bbox_world - bbox_center, axis=1))) * SCENE_UNIT_IN_METERS
-    except Exception:
-        return 0.0
-
-
-def hilmi_lvlh_offsets_bu(cfg, rso_obj):
-    """LVLH offset of every rig camera in BU, each non-zero axis pushed outward by the RSO
-    bounding radius so the camera starts outside the RSO. Used by both the scene setup and
-    the per-frame animation so the two agree."""
-    radius_m = rso_bbox_radius_m(rso_obj) if rso_obj is not None else 0.0
-    out = {}
-    for c in hilmi_rig(cfg):
-        adj = [0.0 if abs(v) < 1e-9 else float(np.sign(v)) * (radius_m + abs(v)) for v in c["pos_m"]]
-        out[c["name"]] = np.array([meters_to_BU(v) for v in adj], dtype=float)
-    return out
+def hilmi_lvlh_offsets_bu(cfg, rso_obj=None):
+    """LVLH offset of every rig camera from the RSO centre in BU. Used by both the scene
+    setup and the per-frame animation so the two agree."""
+    return {c["name"]: np.array([meters_to_BU(v) for v in c["pos_m"]], dtype=float) for c in hilmi_rig(cfg)}
 
 
 def hilmi_camera_names(cfg=None):
@@ -879,13 +863,8 @@ def export_hilmi_cameras_lvlh(cfg, rso_name=None, vision_convention=True):
         "cameras": cameras
     }
 
-    out_path = bpy.path.abspath("//hilmi_cameras_lvlh.json")
-    try:
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
-        print(f"[HILMI] Exported LVLH camera poses to {out_path}")
-    except Exception as e:
-        print(f"[HILMI] ERROR: Failed to write {out_path}: {e}")
+    bpy.context.scene["dte_hilmi_cameras_lvlh"] = json.dumps(payload)
+    print(f"[HILMI] Stored LVLH camera poses for {len(cameras)} cameras in the scene")
 
     if cameras:
         print(f"[HILMI] Max recon error across cameras: {max_recon_err:.6e}")

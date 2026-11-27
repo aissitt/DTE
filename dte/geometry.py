@@ -62,7 +62,7 @@ def pixels_across(radius_m, range_m, cam):
 
 
 def hilmi_rig(cfg):
-    """Rig cameras as {name, slug, pos_m} in LVLH meters before the bounding-radius push.
+    """Rig cameras as (name, slug, pos_m) in LVLH meters from the RSO centre.
     Same rules as camera_utils.hilmi_rig, which needs Blender to import."""
     hc = cfg.get("hilmi_cameras", {}) or {}
     v, h = float(hc.get("vbar_offset_m", 5.5)), float(hc.get("hbar_offset_m", 4.5))
@@ -77,11 +77,9 @@ def hilmi_rig(cfg):
     return [{"name": n, "slug": s, "pos_m": p} for n, s, p in rig]
 
 
-def hilmi_distance_m(offset_m, radius_m):
-    """Rig camera range from the RSO centre: hilmi_lvlh_offsets_bu pushes each non-zero axis
-    outward by the bounding radius."""
-    pushed = [x + math.copysign(radius_m, x) if abs(x) > 1e-9 else 0.0 for x in offset_m]
-    return math.sqrt(sum(x * x for x in pushed))
+def hilmi_distance_m(offset_m):
+    """Rig camera range from the RSO centre."""
+    return math.sqrt(sum(x * x for x in offset_m))
 
 
 def cameras_rendered(cfg):

@@ -185,13 +185,13 @@ def framing(cfg, repo=REPO):
                           f"overflows the frame, so the RSO can touch the edge in some orientations; {fix}."))
     hc = cfg.get("hilmi_cameras") or {}
     if hc.get("enable") and hc.get("render", True):
-        rig = [(c["slug"], geometry.hilmi_distance_m(c["pos_m"], radius)) for c in geometry.hilmi_rig(cfg)]
+        rig = [(c["slug"], geometry.hilmi_distance_m(c["pos_m"])) for c in geometry.hilmi_rig(cfg)]
         for level, rule, lo, hi, what in (("WARN", "hilmi_clips", CLIP, 99, "cut off by the frame edge"),
                                           ("INFO", "hilmi_tight", 1.0, CLIP, "can touch the frame edge")):
             tight = [f"{slug} {d:.1f} m" for slug, d in rig if lo < overflow(d) <= hi]
             if tight:
                 out.append(_f(level, rule, f"the RSO is {what} in monitoring cameras {', '.join(tight)}; an "
-                              f"offset of {need - radius:.1f} m beyond the bounding sphere fills {FILL:.0%}."))
+                              f"offset of {need:.1f} m fills {FILL:.0%}."))
     return out
 
 

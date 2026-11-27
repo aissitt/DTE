@@ -42,7 +42,7 @@ def summarize(cfg):
         out["rso_px"] = (geometry.pixels_across(radius, rng.max(), cam),
                          geometry.pixels_across(radius, rng.min(), cam))
         if hilmi:
-            dist = [(c["slug"], geometry.hilmi_distance_m(c["pos_m"], radius)) for c in geometry.hilmi_rig(cfg)]
+            dist = [(c["slug"], geometry.hilmi_distance_m(c["pos_m"])) for c in geometry.hilmi_rig(cfg)]
             out["hilmi"] = [(slug, d, geometry.pixels_across(radius, d, cam)) for slug, d in dist]
     out["folder"] = geometry.scenario_folder(cfg)
     out["_ts"], out["_pos"], out["_shadow"] = ts, pos, shadow

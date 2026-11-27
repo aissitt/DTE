@@ -4,6 +4,8 @@ DTE (Digital Twin Environment) is a Blender pipeline for rendering a chaser came
 
 ![Chaser-camera renders from the curated dataset: Sentinel-6 and ICESat-2 on natural-motion circumnavigations, Jason-1 tumbling, and Sentinel-6 against the limb](figures/renders.jpg)
 
+![Jason-1 tumbling at 30 degrees per minute, every twelfth chaser frame of one pass over the dayside](figures/tumble.jpg)
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -132,6 +134,18 @@ The scene holds the RSO at the origin and moves everything else (chaser camera, 
 The Earth shaders are checked against DSCOVR/EPIC natural-color images of the full disk at matching times (`Validation/`, see [Star-Field Attitude Validation](#star-field-attitude-validation) for the tooling):
 
 ![DSCOVR/EPIC images and DTE renders of the Earth at the same six times](figures/epic_validation.jpg)
+
+A pass over the dayside in low orbit, from sunrise over the ocean to land under a high Sun:
+
+![The Earth from low orbit: sunrise at the horizon, sun glint on the ocean, then clouds and land](figures/leo_pass.gif)
+
+The same shaders from far range and from low orbit, and the Moon:
+
+![The Earth at half and crescent phase, the Moon at half phase, and three low-orbit views: oblique ground under a high Sun, the day horizon, and the horizon with the Sun low behind it](figures/earth_moon.jpg)
+
+Every scenario can be rendered in two regimes: physics-grounded (measured spacecraft materials, the OSL Earth and Moon) and heuristic (no specular spacecraft reflectance, Principled BSDF Earth with no atmosphere). The curated dataset holds both under identical geometry:
+
+![The same chaser frames in the physics-grounded regime (top) and the heuristic regime (bottom): Sentinel-6, Jason-1, ICESat, Clementine and ICESat-2](figures/regimes.jpg)
 
 ### Scale and Measurements
 
@@ -426,7 +440,9 @@ The script also prints sanity checks (axis endpoints, LVLH basis, and self-test 
 
 ## HIL-MI Cameras (Fixed LVLH Offsets)
 
-![The monitoring-camera rig in the LVLH frame: C1 and C2 on the V-bar, C3 and C4 on the H-bar, the chaser on its inspection arc](figures/rig.png)
+![The rig of the curated Sentinel-6 scenario in the LVLH frame: monitoring cameras C1 to C4 11.7 m out on the V-bar and H-bar axes, and the chaser's natural-motion circumnavigation in the orbital plane](figures/rig.png)
+
+![One frame from the chaser (left) and the four monitoring cameras C1 to C4](figures/monitoring.jpg)
 
 Enable in `configs/render_config.json`:
 
@@ -440,32 +456,32 @@ Enable in `configs/render_config.json`:
 
 Flags:
 - `enable`: create HIL‑MI cameras during `scene_setup.py`.
-- `export`: write `//hilmi_cameras_lvlh.json` after creation.
+- `export`: write `hilmi_cameras_lvlh.json` into the scenario folder.
 - `vision_convention`: if true, convert Blender camera basis to CV (+Z forward, x right, y down) in the export.
 - `render`: if true (and `save_frames` is true), render each HILMI camera per frame. Also renders per-camera masks, exports per-camera transforms, and generates per-camera COCO/YOLO annotations.
-- `vbar_offset_m`: V-bar (along-track) offset in meters for C1/C2. Default: `5.5`.
-- `hbar_offset_m`: H-bar (cross-track) offset in meters for C3/C4. Default: `4.5`.
+- `vbar_offset_m`: V-bar (along-track) offset in meters for C1/C2. Left unset, it is sized to the RSO: the standoff at which the RSO's bounding sphere fills 90% of the field of view (5.5 m for RSOs outside the catalog).
+- `hbar_offset_m`: H-bar (cross-track) offset in meters for C3/C4, sized the same way when unset (4.5 m for RSOs outside the catalog).
 - `rbar_offset_m`: R-bar (nadir) offset in meters. When set, adds C5/C6, which are the only cameras off the orbital plane; without them the rig is coplanar and gives no elevation baseline. Unset by default.
 - `extra`: list of additional cameras, each `{"name": ..., "slug": ..., "pos_m": [x, y, z]}` with the position given as an LVLH offset in meters. Use this for viewpoints off the principal axes, e.g. corners of a cube around the RSO.
 
-This creates cameras at LVLH offsets (meters, using defaults):
-- C1 = (+vbar_offset_m, 0, 0)  — V-bar forward  (default +5.5 m)
-- C2 = (-vbar_offset_m, 0, 0)  — V-bar aft      (default -5.5 m)
-- C3 = (0, +hbar_offset_m, 0)  — H-bar positive  (default +4.5 m)
-- C4 = (0, -hbar_offset_m, 0)  — H-bar negative  (default -4.5 m)
-- C5 = (0, 0, +rbar_offset_m)  — nadir           (only when `rbar_offset_m` is set)
-- C6 = (0, 0, -rbar_offset_m)  — zenith          (only when `rbar_offset_m` is set)
+This creates cameras at LVLH offsets:
+- C1 = (+vbar_offset_m, 0, 0): V-bar forward
+- C2 = (-vbar_offset_m, 0, 0): V-bar aft
+- C3 = (0, +hbar_offset_m, 0): H-bar positive
+- C4 = (0, -hbar_offset_m, 0): H-bar negative
+- C5 = (0, 0, +rbar_offset_m): nadir, only when `rbar_offset_m` is set
+- C6 = (0, 0, -rbar_offset_m): zenith, only when `rbar_offset_m` is set
 - one camera per `extra` entry, at its own `pos_m`
 
 Every camera writes to `hilmi_<slug>_images`, `hilmi_<slug>_masks`, `hilmi_<slug>_transforms` and `hilmi_<slug>_annotations`, where the slugs of the axis cameras are `vbar_fwd`, `vbar_aft`, `hbar_pos`, `hbar_neg`, `rbar_nadir` and `rbar_zenith`. The rig is defined once by `hilmi_rig()` in `Scene/camera_utils.py`; that function is the single source of truth for names, positions and folder names.
 
 Export:
-- `//hilmi_cameras_lvlh.json` (relative to the .blend, i.e. `Scene/hilmi_cameras_lvlh.json`)
+- `hilmi_cameras_lvlh.json` in the scenario folder
   - `T_LVLH_C` (row-major 4x4), `R_LVLH_C`, `t_LVLH_C`
   - Intrinsics (if an active scene camera exists)
   - Optional CV camera basis conversion (`vision_convention`).
 
-Note: `Scene/hilmi_cameras_lvlh.json` is **generated** by `export_hilmi_cameras_lvlh()` in `Scene/camera_utils.py` at session start (it lives next to `programmatic_setup.blend`) and is copied into each scene's output folder by `Scene/animation_and_lighting.py`. The file is `.gitignore`d; do not edit it by hand — change the camera offsets in `render_config.json` and rerun the setup.
+`export_hilmi_cameras_lvlh()` in `Scene/camera_utils.py` computes the rig when the scene is set up and keeps it in the scene; `Scene/animation_and_lighting.py` writes it into the scenario folder, so concurrent runs never share the file. Change the camera offsets in the run config rather than editing the file.
 
 ## Dual-Camera Mode (Chaser + RSO-Mounted)
 
@@ -529,6 +545,8 @@ The converters under `colmap_export/` (`transforms_to_colmap.py`, `sample_mesh_i
 Setting `inspection_orbit: "EPHEMERIS_CSV"` switches `run.py` into `Scene/ephemeris_mode.py`. Instead of generating an orbit, it ingests a mission CSV (one row per timestep: target + chaser ECI/J2000 position, attitude, plus Sun/Moon) and renders what a chaser satellite's camera sees imaging the target over the physically based Earth, with a physically-scaled star field. One CSV row = one frame; the target (RSO) sits at the scene origin and everything else is placed relative to it in ECI.
 
 It composes with the rest of DTE: swap the camera (`camera_preset` from `configs/cameras.json`), the satellite (`RSO_name`), and the labeling stack (`render_masks` -> component masks -> COCO/YOLO), the same as the other modes.
+
+![Jason-1 at 20.7 km on the HyperScape100 preset with a 0.2 s exposure; the chaser slews to track it, so the stars streak while the target stays sharp. Inset: the target](figures/sda_stars.jpg)
 
 Key pieces:
 
@@ -729,7 +747,7 @@ This reads `config.json` and merges `configs/labeling_config.json`, then writes 
 
 ### B. DTE labeling (full scene)
 
-![One chaser frame of Sentinel-6 as rendered and its per-component mask](figures/outputs.jpg)
+![One chaser frame of Sentinel-6, its per-component mask, and the grouped polygons and boxes derived from the mask](figures/outputs.jpg)
 
 Enable in `configs/labeling_config.json`: set `save_frames: true` and `labeling.dte.enable: true` (see [labeling config keys](#configslabeling_configjson) for all options).
 
@@ -935,6 +953,8 @@ COCO annotations (`annotations_coco.json`) follow the standard COCO format:
 ## Star-Field Attitude Validation
 
 The tooling under `Validation/` checks the camera model and the full coordinate-frame chain (catalog -> world -> camera extrinsics -> intrinsics -> pixel) end to end. `Validation/render_star_field.py` renders a star-only scene at a set of known attitudes using the Hipparcos catalog, and `Validation/validate_star_attitude.py` recovers attitude from each rendered frame (star detection, sub-pixel centroiding, known-correspondence and lost-in-space identification, Wahba/SVD attitude solve) and compares it against the ground-truth pose. A correct chain closes to the centroiding noise floor (per-star residuals ~10-20 arcsec, attitude error well under an arcminute).
+
+![A rendered star field with the catalog stars projected through the ground-truth pose (circles) and the detected centroids (crosses)](figures/star_validation.png)
 
 Run headless with `SLURM/run_star_field.sbatch` (render) and `SLURM/run_validate_stars.sbatch` (solve). Full method, pass criterion, and representative results are in [`Validation/STAR_VALIDATION.md`](Validation/STAR_VALIDATION.md).
 

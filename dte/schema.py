@@ -93,9 +93,9 @@ HILMI = _obj({
     "render": _p("boolean", True, "Render monitoring cameras"),
     "export": _p("boolean", True, "Export monitoring-camera poses", code=False),
     "vision_convention": _p("boolean", True, "OpenCV axes in the pose export"),
-    "vbar_offset_m": _p(["number", "null"], None, "V-bar offset", "Distance beyond the RSO's bounding sphere "
+    "vbar_offset_m": _p(["number", "null"], None, "V-bar offset", "Distance from the RSO centre "
                         "along +/-V-bar (cameras C1, C2). Empty sizes it to the RSO: the standoff at which the bounding sphere fills 90% of the field of view (5.5 and 4.5 m for satellites outside the catalog).", "m", minimum=0),
-    "hbar_offset_m": _p(["number", "null"], None, "H-bar offset", "Distance beyond the bounding sphere along "
+    "hbar_offset_m": _p(["number", "null"], None, "H-bar offset", "Distance from the RSO centre along "
                         "+/-H-bar (cameras C3, C4). Empty sizes it to the RSO: the standoff at which the bounding sphere fills 90% of the field of view (5.5 and 4.5 m for satellites outside the catalog).", "m", minimum=0),
     "rbar_offset_m": _p(["number", "null"], None, "R-bar offset", "Non-zero adds a nadir and a zenith camera "
                         "(C5, C6).", "m"),
