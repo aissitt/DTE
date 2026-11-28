@@ -16,7 +16,13 @@ hloc/hloc-1252817.patch   changes to Hierarchical-Localization at commit 1252817
 
 ## Requirements
 
-- The curated dataset, unpacked so that `<root>/physical/{train,test}`, `<root>/heuristic/{train,test}` and `<root>/robustness/<tag>` hold the scene folders listed in `split/`.
+- The curated dataset from https://huggingface.co/datasets/aissitt/dte-curated-v1, unpacked so that `<root>/physical/{train,test}`, `<root>/heuristic/{train,test}` and `<root>/robustness/<tag>` hold the scene folders listed in `split/`:
+
+  ```sh
+  hf download aissitt/dte-curated-v1 --repo-type dataset --local-dir dte_curated_v1
+  cd dte_curated_v1 && sha256sum -c SHA256SUMS && find . -name '*.tar' -execdir tar -xf {} \; -delete
+  ```
+
 - SLURM with GPU nodes. The YOLO, PEEK, HLoc and 3DGS jobs each need one GPU.
 - Three conda environments, named by `YOLO_ENV`, `HLOC_ENV` and `GS_ENV`. The versions used for the reference results are:
 

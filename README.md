@@ -23,7 +23,7 @@ DTE (Digital Twin Environment) is a Blender pipeline for rendering a chaser came
 - [Star-Field Attitude Validation](#star-field-attitude-validation)
 - [Tests](#tests)
 - [SLURM / HPC Usage](#slurm--hpc-usage)
-- [Benchmark](benchmark/README.md)
+- [Benchmark](benchmark/README.md) and the [curated dataset](https://huggingface.co/datasets/aissitt/dte-curated-v1)
 - [Requirements](#requirements)
 - [Folder Structure](#folder-structure)
 - [Citation](#citation)
@@ -1153,4 +1153,4 @@ If you use DTE, the curated dataset or the benchmark, cite the paper:
 
 ## License
 
-The code in this repository is released under the Apache License 2.0; see [LICENSE](LICENSE). The curated dataset is released separately under the Creative Commons Attribution 4.0 International license (CC BY 4.0).
+The code in this repository is released under the Apache License 2.0; see [LICENSE](LICENSE). The curated dataset, https://huggingface.co/datasets/aissitt/dte-curated-v1, is released separately under the Creative Commons Attribution 4.0 International license (CC BY 4.0).
